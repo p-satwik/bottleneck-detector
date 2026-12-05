@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottleneck Detector</title>
+<meta name="description" content="Find where decisions get stuck. A DWO project from IIM Lucknow that reads a company's own documents and flags structural bottlenecks, with the evidence behind every call.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="rules.js"></script>
+<style>
+/* Direction: an org chart drawn like a blueprint. Cool paper, cobalt ink, a hot red reserved for where work piles up. */
+:root {
+  --paper: #eef0f4;
+  --surface: #ffffff;
+  --ink: #121722;
+  --muted: #5a6273;
+  --line: #d5d9e2;
+  --accent: #2443d0;
+  --accent-soft: #e4e9fb;
+  --hot: #d23b30; --hot-soft: #fbe8e6;
+  --warn: #b97a00; --warn-soft: #fbf0d6;
+  --ok: #23845a; --ok-soft: #e1f2e9;
+  --na: #6d7484; --na-soft: #eceef2;
+  --grid: rgba(36, 67, 208, .07);
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --body: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0e1219; --surface: #161b25; --ink: #e8ebf2; --muted: #9aa2b4; --line: #2a3140;
+    --accent: #7d95ff; --accent-soft: #1d2645;
+    --hot: #ff7a6e; --hot-soft: #3a1f1d; --warn: #f0b545; --warn-soft: #362b14; --ok: #5fcf97; --ok-soft: #15302a;
+    --na: #a1a8b8; --na-soft: #222835; --grid: rgba(125, 149, 255, .07);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; color: var(--ink); }
+.brand svg { flex: none; }
+.nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: 14px; font-weight: 500; }
+.nav ul a { color: var(--muted); text-decoration: none; }
+.nav ul a:hover { color: var(--ink); }
+.course { font: 500 12px var(--mono); color: var(--muted); }
+@media (max-width: 760px) { .nav ul, .course { display: none; } }
+
+/* Hero */
+.hero { position: relative; padding: 64px 0 56px; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; border-bottom: 1px solid var(--line); }
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; }
+@media (max-width: 960px) { .hero .wrap { grid-template-columns: 1fr; } }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 400 clamp(44px, 6.4vw, 80px)/0.98 var(--display); letter-spacing: -.02em; margin: 16px 0 18px; text-wrap: balance; }
+h1 em { color: var(--hot); }
+.lede { font-size: 18px; color: var(--muted); max-width: 34em; margin: 0 0 26px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px var(--body); padding: 12px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:not(:disabled):hover { transform: translateY(-1px); }
+.btn { transition: transform .15s; }
+
+/* Explorer */
+.explorer { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px -30px rgba(18, 23, 34, .35); }
+.explorer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.explorer-top span { font: 500 12px var(--mono); color: var(--muted); }
+.pause { font: 500 12px var(--mono); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--muted); cursor: pointer; }
+#org { width: 100%; height: auto; display: block; background: var(--paper); border-radius: 12px; }
+.sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+@media (max-width: 520px) { .sliders { grid-template-columns: 1fr; } }
+.slider label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+.slider label span { font-weight: 500; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+.slider input { width: 100%; accent-color: var(--accent); }
+.ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.verdict { margin-top: 14px; border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); display: grid; gap: 4px; transition: background .3s, border-color .3s; }
+.verdict b { font: 400 26px/1.1 var(--display); }
+.verdict p { margin: 0; font-size: 14px; color: var(--muted); }
+.verdict .tag { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.v-hot { background: var(--hot-soft); border-color: color-mix(in srgb, var(--hot) 35%, transparent); }
+.v-hot .tag, .v-hot b { color: var(--hot); }
+.v-ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.v-ok .tag, .v-ok b { color: var(--ok); }
+.v-warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.v-warn .tag, .v-warn b { color: var(--warn); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.queue { animation: pulse 1.4s ease-in-out infinite; }
+
+/* Sections */
+section.block { padding: 80px 0; border-bottom: 1px solid var(--line); }
+.sec-head { display: grid; grid-template-columns: 220px 1fr; gap: 24px; margin-bottom: 36px; align-items: baseline; }
+@media (max-width: 760px) { .sec-head { grid-template-columns: 1fr; gap: 8px; } }
+h2 { font: 400 clamp(32px, 4vw, 48px)/1.05 var(--display); letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+.sec-head p { margin: 10px 0 0; color: var(--muted); max-width: 40em; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+@media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+.step { padding: 22px; border-right: 1px solid var(--line); }
+.step:last-child { border-right: 0; }
+@media (max-width: 900px) { .step { border-bottom: 1px solid var(--line); } }
+.step .n { font: 500 12px var(--mono); color: var(--accent); }
+.step h3 { font: 700 18px/1.3 var(--body); margin: 10px 0 6px; }
+.step p { margin: 0; font-size: 14px; color: var(--muted); }
+.lenses { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.lens { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 8px; align-content: start; }
+.lens .who { font: 500 11px var(--mono); color: var(--muted); letter-spacing: .04em; }
+.lens h3 { margin: 0; font: 700 17px/1.3 var(--body); }
+.lens p { margin: 0; font-size: 14px; color: var(--muted); }
+.lens .asks { font-size: 13px; border-top: 1px dashed var(--line); padding-top: 8px; }
+
+/* Analyse */
+.analyse { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .analyse { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.form { display: grid; gap: 18px; }
+.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.field .opt { font-weight: 500; color: var(--muted); }
+input[type="text"], textarea { width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
+textarea { min-height: 80px; resize: vertical; }
+.drop { border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: var(--accent-soft); transition: background .2s; }
+.drop.over { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.drop strong { color: var(--accent); }
+.drop small { display: block; color: var(--muted); margin-top: 4px; font-size: 13px; }
+.sr { position: absolute; left: -9999px; }
+details.paste { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+details.paste summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
+details.paste[open] summary { margin-bottom: 10px; }
+.docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.docs li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+.docs .id { font: 500 12px var(--mono); color: var(--accent); margin-right: 6px; }
+.docs .meta { display: block; color: var(--muted); font-size: 12px; }
+.docs button { font: 500 12px var(--body); border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.progress { display: grid; gap: 14px; }
+.progress h3 { margin: 0; font: 400 26px/1.1 var(--display); }
+.plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plist li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); }
+.plist li .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); }
+.plist li.active { color: var(--ink); font-weight: 600; }
+.plist li.active .dot { border-color: var(--accent); border-top-color: transparent; animation: spin .8s linear infinite; }
+.plist li.done { color: var(--ink); }
+.plist li.done .dot { background: var(--ok); border-color: var(--ok); }
+.plist li .t { font: 12px var(--mono); color: var(--muted); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; font-size: 14px; color: var(--muted); }
+.error { background: var(--hot-soft); color: var(--hot); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+
+/* Results */
+#results { scroll-margin-top: 70px; }
+.summary { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); margin-bottom: 20px; }
+@media (max-width: 900px) { .summary { grid-template-columns: 1fr 1fr; } }
+.summary > div { padding: 18px 20px; border-right: 1px solid var(--line); }
+.summary > div:last-child { border-right: 0; }
+@media (max-width: 900px) { .summary > div { border-bottom: 1px solid var(--line); } }
+.summary .k { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.summary .v { font: 400 34px/1.1 var(--display); margin-top: 6px; }
+.summary .co { font: 400 30px/1.1 var(--display); margin-top: 6px; }
+.summary .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.toolbar .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.toolbar .btn { padding: 9px 14px; font-size: 14px; }
+.bns { display: grid; gap: 16px; margin-bottom: 28px; }
+.bn { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 22px 22px 26px; position: relative; overflow: hidden; display: grid; gap: 12px; }
+.bn::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--na); }
+.bn.high::before { background: var(--hot); }
+.bn.medium::before { background: var(--warn); }
+.bn.low::before { background: var(--ok); }
+.bn-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.bn h3 { margin: 0; font: 400 28px/1.15 var(--display); max-width: 30em; }
+.bn .num { font: 500 12px var(--mono); color: var(--muted); }
+.bn p { margin: 0; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { display: inline-block; font: 600 11px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.c-hot { color: var(--hot); background: var(--hot-soft); }
+.c-warn { color: var(--warn); background: var(--warn-soft); }
+.c-ok { color: var(--ok); background: var(--ok-soft); }
+.c-na { color: var(--na); background: var(--na-soft); }
+.c-acc { color: var(--accent); background: var(--accent-soft); }
+details.why { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--paper); }
+details.why > summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--accent); }
+details.why[open] > summary { margin-bottom: 12px; }
+.why-grid { display: grid; gap: 14px; }
+.why-grid h4 { margin: 0 0 6px; font: 600 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ev { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ev li { font-size: 14px; border-left: 2px solid var(--accent); padding-left: 10px; }
+.ref { font: 500 12px var(--mono); color: var(--accent); }
+.ev q { font-style: italic; }
+ol.reason { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 4px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.opt { border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 14px; display: grid; gap: 6px; align-content: start; }
+.opt .code { font: 500 11px var(--mono); color: var(--accent); }
+.opt b { font-size: 15px; }
+.opt dl { margin: 0; display: grid; gap: 4px; }
+.opt dt { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.opt dd { margin: 0 0 4px; }
+.two { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.card h3.ct { margin: 0 0 12px; font: 400 26px/1.1 var(--display); }
+.rgroup + .rgroup { margin-top: 10px; }
+.rghead { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 0 6px; border-bottom: 1px solid var(--line); margin: 0; }
+.rrow { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 1.4fr) max-content; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rrow > * { min-width: 0; }
+.rrow .nm { font-weight: 600; }
+.rrow .cf { color: var(--muted); font-size: 12px; }
+.rrow details summary { white-space: nowrap;  cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px; }
+.rrow details[open] { grid-column: 1 / -1; }
+.longval { font-size: 13px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.na-row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.na-row:last-child { border-bottom: 0; }
+p, li, dd { overflow-wrap: anywhere; }
+
+footer { padding: 48px 0 64px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 760px) { footer .wrap { grid-template-columns: 1fr; } }
+footer h4 { margin: 0 0 8px; color: var(--ink); font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+footer ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; max-height: 420px; overflow: auto; color: var(--ink); }
+
+@media print {
+  .nav, .hero, #how, #lenses, #analyse, footer, .toolbar .btns, details.why > summary { display: none !important; }
+  details.why { display: block; }
+  details.why > *:not(summary) { display: block !important; }
+  body { background: #fff; }
+  section.block { padding: 0; border: 0; }
+  .bn, .card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Bottleneck Detector home">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="5" r="3.2" fill="var(--hot)"/><circle cx="5" cy="20" r="3" fill="var(--accent)"/><circle cx="13" cy="20" r="3" fill="var(--accent)"/><circle cx="21" cy="20" r="3" fill="var(--accent)"/><path d="M13 8v9M13 8L5 17M13 8l8 9" stroke="var(--accent)" stroke-width="1.6" fill="none"/></svg>
+      Bottleneck Detector
+    </a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#lenses">Frameworks</a></li>
+      <li><a href="#analyse">Analyse</a></li>
+    </ul>
+    <span class="course">DWO · IIM Lucknow</span>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Designing Work Organisations · Team 2</div>
+      <h1>Find where decisions get <em>stuck</em>.</h1>
+      <p class="lede">Structure that fits a calm market can choke in a turbulent one. Upload a company's annual report and the detector reads its structure against five organization-design frameworks, flags likely bottlenecks, and shows the page behind every call.</p>
+      <div class="cta">
+        <a class="btn primary" href="#analyse">Analyse a company</a>
+        <a class="btn" href="#how">How it works</a>
+      </div>
+    </div>
+
+    <div class="explorer" aria-label="Interactive: how structure and environment create bottlenecks">
+      <div class="explorer-top">
+        <span>Try it: move the sliders</span>
+        <button type="button" class="pause" id="pause" aria-pressed="false">Pause</button>
+      </div>
+      <svg id="org" viewBox="0 0 440 250" role="img" aria-labelledby="orgTitle"><title id="orgTitle">An organization chart that changes with the sliders</title></svg>
+      <div class="sliders">
+        <div class="slider">
+          <label for="sStruct">Structure <span id="sStructV"></span></label>
+          <input type="range" id="sStruct" min="0" max="100" value="20">
+          <div class="ends"><span>Mechanistic</span><span>Organic</span></div>
+        </div>
+        <div class="slider">
+          <label for="sEnv">Environment <span id="sEnvV"></span></label>
+          <input type="range" id="sEnv" min="0" max="100" value="70">
+          <div class="ends"><span>Stable, simple</span><span>Turbulent, complex</span></div>
+        </div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite">
+        <span class="tag" id="vTag"></span>
+        <b id="vTitle"></b>
+        <p id="vText"></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">How it works</div>
+        <div>
+          <h2>Four steps, every one traceable.</h2>
+          <p>The model never browses the web or uses what it already knows about the company. It works only from the pages you upload, and every rating cites a document and page.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">01 / Evidence</span><h3>Read the uploads</h3><p>Pulls the governance report, risk section and business overview, and tags each item as fact, company claim, third-party claim or inference.</p></div>
+        <div class="step"><span class="n">02 / Rate</span><h3>Score the structure</h3><p>Rates the environment first, then centralization, formalization, hierarchy, interdependence and linkages using fixed Low, Medium and High rules.</p></div>
+        <div class="step"><span class="n">03 / Diagnose</span><h3>Match the patterns</h3><p>Checks ten bottleneck patterns, such as central decisions in a turbulent market, and sets severity and confidence by rule.</p></div>
+        <div class="step"><span class="n">04 / Recommend</span><h3>Offer options</h3><p>Gives two or three remedies per bottleneck with benefit, risk and trade-off, and says what evidence would settle the choice.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="lenses">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Five lenses</div>
+        <div>
+          <h2>The frameworks behind each call.</h2>
+          <p>Drawn from the DWO course. Environmental uncertainty is rated first because it decides how much speed the structure needs.</p>
+        </div>
+      </div>
+      <div class="lenses">
+        <article class="lens"><span class="who">Duncan, 1972</span><h3>Environmental uncertainty</h3><p>Simple or complex, stable or unstable. Sets how fast the organization must respond.</p><div class="asks">Reads: risk factors, MD&amp;A, regulatory change</div></article>
+        <article class="lens"><span class="who">Daft and Uppal</span><h3>Structural dimensions</h3><p>Centralization, formalization, hierarchy, specialization and complexity.</p><div class="asks">Reads: governance report, board committees, reporting lines</div></article>
+        <article class="lens"><span class="who">Burns and Stalker, 1961</span><h3>Mechanistic vs organic</h3><p>Combines the dimensions into one design type and checks it against the environment.</p><div class="asks">Scores: five contrasts, averaged by rule</div></article>
+        <article class="lens"><span class="who">Thompson, 1967</span><h3>Interdependence</h3><p>Pooled, sequential or reciprocal, and the coordination each one needs.</p><div class="asks">Reads: business model, disruptions that cascade</div></article>
+        <article class="lens"><span class="who">Daft; Galbraith</span><h3>Forms and linkages</h3><p>Functional, divisional, matrix or hybrid, and how strongly units are tied together.</p><div class="asks">Reads: segments, leadership titles, integrator roles</div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="analyse">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Analyse</div>
+        <div>
+          <h2>Run a diagnosis.</h2>
+          <p>Required: the annual report with its corporate governance section. News, investor decks and job postings are optional and raise confidence. Files are read in your browser; only the extracted text is sent for analysis.</p>
+        </div>
+      </div>
+      <div class="analyse">
+        <form class="card form" id="form" novalidate>
+          <div class="field">
+            <label for="company">Company name</label>
+            <input type="text" id="company" placeholder="e.g. InterGlobe Aviation (IndiGo)" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="file">Documents</label>
+            <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose documents to upload">
+              <strong>Choose files</strong> or drop them here
+              <small>PDF, Word or text. Annual report first.</small>
+            </div>
+            <input type="file" id="file" class="sr" multiple accept=".pdf,.docx,.txt,.md,application/pdf,text/plain">
+          </div>
+          <details class="paste">
+            <summary>Paste text instead (news article, job posting)</summary>
+            <div class="form">
+              <div class="field"><label for="pasteName">Source name</label><input type="text" id="pasteName" placeholder="e.g. Mint, 5 Dec 2025"></div>
+              <div class="field"><label for="pasteText">Text</label><textarea id="pasteText"></textarea></div>
+              <button type="button" class="btn" id="addPaste">Add as document</button>
+            </div>
+          </details>
+          <div class="field">
+            <label>Loaded</label>
+            <ul class="docs" id="docs"></ul>
+            <p class="hint" id="nodocs">No documents yet.</p>
+          </div>
+          <div class="field">
+            <label for="notes">Context the documents do not state <span class="opt">(optional)</span></label>
+            <textarea id="notes" placeholder="e.g. life-cycle stage, or which business to focus on"></textarea>
+          </div>
+          <button type="submit" class="btn primary" id="run" disabled>Run diagnosis</button>
+        </form>
+
+        <div class="card progress" id="progressCard">
+          <h3 id="pTitle">Ready when you are</h3>
+          <ul class="plist" id="plist">
+            <li data-k="read"><span class="dot"></span><span>Read the documents in your browser</span><span class="t"></span></li>
+            <li data-k="select"><span class="dot"></span><span>Pick the pages that carry evidence</span><span class="t"></span></li>
+            <li data-k="model"><span class="dot"></span><span>Apply the five frameworks</span><span class="t"></span></li>
+            <li data-k="report"><span class="dot"></span><span>Build the report</span><span class="t"></span></li>
+          </ul>
+          <div id="perr"></div>
+          <p class="note">A run usually takes 20 to 60 seconds. Scanned PDFs (pictures of pages) cannot be read; use the text PDF from the company's investor site.</p>
+          <details class="paste">
+            <summary>See the full framework rules the model must follow</summary>
+            <pre class="rules" id="rulesText"></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="results" hidden>
+    <div class="wrap" id="resultsInner"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h4>About</h4>
+      <p>Built by Team 2 for Designing Work Organisations (DWO) at IIM Lucknow. The detector flags likely bottlenecks for a manager to investigate. It reads formal structure from public documents and cannot see informal power or day-to-day decision speed.</p>
+    </div>
+    <div>
+      <h4>Frameworks</h4>
+      <ul>
+        <li>Daft, R. L. and Uppal, N., Organization Theory and Design</li>
+        <li>Burns, T. and Stalker, G. M. (1961), The Management of Innovation</li>
+        <li>Duncan, R. B. (1972), environmental uncertainty</li>
+        <li>Thompson, J. D. (1967), Organizations in Action</li>
+        <li>Galbraith, J. R. (1973), information processing and lateral linkages</li>
+        <li>O'Reilly, C. and Tushman, M. (2004), the ambidextrous organization</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+$("rulesText").textContent = window.RULES || "Rules file did not load.";
+
+/* ---------------- Hero explorer ---------------- */
+const NS = "http://www.w3.org/2000/svg";
+const svg = $("org");
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+function drawOrg(o, u) {
+  while (svg.lastChild && svg.lastChild.nodeName !== "title") svg.removeChild(svg.lastChild);
+  const W = 440, H = 250;
+  const levels = Math.round(4 - 2 * o / 100) + 1; // 5 levels mechanistic, 3 organic
+  const accent = cssVar("--accent"), hot = cssVar("--hot"), warn = cssVar("--warn"), line = cssVar("--line"), muted = cssVar("--muted");
+  const gap = u - o;
+  const state = gap > 25 ? "hot" : gap < -25 ? "warn" : "ok";
+  const rows = [];
+  for (let l = 0; l < levels; l++) {
+    const count = l === 0 ? 1 : Math.min(Math.round(Math.pow(2.2 + o / 50, l)), 9);
+    const y = 34 + l * ((H - 64) / Math.max(1, levels - 1));
+    const xs = [];
+    for (let i = 0; i < count; i++) xs.push(W / 2 + (i - (count - 1) / 2) * Math.min(46, (W - 60) / Math.max(1, count - 1 || 1)));
+    rows.push({ y, xs });
+  }
+  // vertical links
+  for (let l = 1; l < rows.length; l++) {
+    rows[l].xs.forEach((x, i) => {
+      const parentIdx = Math.min(rows[l - 1].xs.length - 1, Math.floor(i * rows[l - 1].xs.length / rows[l].xs.length));
+      el("line", { x1: rows[l - 1].xs[parentIdx], y1: rows[l - 1].y, x2: x, y2: rows[l].y, stroke: accent, "stroke-opacity": 0.55 - o / 400, "stroke-width": 1.4 });
+    });
+  }
+  // horizontal links grow with organic-ness
+  const hOpacity = Math.max(0, (o - 25) / 75);
+  if (hOpacity > 0) {
+    for (let l = 1; l < rows.length; l++) {
+      const xs = rows[l].xs;
+      for (let i = 0; i < xs.length - 1; i++) {
+        el("path", { d: `M${xs[i]} ${rows[l].y} Q ${(xs[i] + xs[i + 1]) / 2} ${rows[l].y + 16} ${xs[i + 1]} ${rows[l].y}`, fill: "none", stroke: state === "warn" ? warn : accent, "stroke-opacity": hOpacity * 0.8, "stroke-width": state === "warn" ? 2 : 1.2, "stroke-dasharray": state === "warn" ? "0" : "3 3" });
+      }
+    }
+  }
+  // nodes
+  rows.forEach((r, l) => r.xs.forEach(x => {
+    const top = l === 0;
+    const r0 = top ? 9 + Math.max(0, gap) / 10 : 6;
+    el("circle", { cx: x, cy: r.y, r: r0, fill: top ? (state === "hot" ? hot : accent) : cssVar("--surface"), stroke: top && state === "hot" ? hot : accent, "stroke-width": 2 });
+  }));
+  // queue at the top when rigid under pressure
+  const q = Math.max(0, Math.round(gap / 9));
+  for (let i = 0; i < q; i++) {
+    el("rect", { x: W / 2 + 20 + (i % 6) * 11, y: rows[0].y - 10 + Math.floor(i / 6) * 11, width: 8, height: 8, rx: 2, fill: hot, class: "queue", style: `animation-delay:${i * 0.12}s` });
+  }
+  if (q) el("text", { x: W / 2 + 20, y: rows[0].y + 22 + Math.floor((q - 1) / 6) * 11, fill: hot, "font-size": 11, "font-family": "JetBrains Mono, monospace" }).textContent = `${q} decision${q === 1 ? "" : "s"} waiting`;
+  el("text", { x: 12, y: H - 10, fill: muted, "font-size": 11, "font-family": "JetBrains Mono, monospace" }).textContent = `${levels} levels`;
+  return state;
+}
+
+const VERDICTS = {
+  hot: { tag: "Misfit · patterns P1, P3", title: "Rigid under pressure", text: "A tall, centralized structure is facing a fast-changing environment. Decisions queue at the top while the market moves. Duncan's grid calls for decentralized, organic design here." },
+  ok: { tag: "Fit", title: "Structure matches the environment", text: "The design suits the level of uncertainty: rules and hierarchy where things are predictable, teams and lateral links where they are not." },
+  warn: { tag: "Misfit · pattern P10", title: "Loose in a calm world", text: "An organic, heavily linked structure in a stable environment spends time coordinating work that rules could handle. Efficiency leaks away." }
+};
+function updateExplorer() {
+  const o = +$("sStruct").value, u = +$("sEnv").value;
+  $("sStructV").textContent = o < 35 ? "mechanistic" : o > 65 ? "organic" : "mixed";
+  $("sEnvV").textContent = u < 35 ? "low uncertainty" : u > 65 ? "high uncertainty" : "moderate";
+  const s = drawOrg(o, u);
+  const v = VERDICTS[s];
+  $("verdict").className = "verdict v-" + s;
+  $("vTag").textContent = v.tag; $("vTitle").textContent = v.title; $("vText").textContent = v.text;
+}
+let auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
+function tick(now) {
+  if (auto) {
+    const t = (now - t0) / 1000;
+    $("sEnv").value = Math.round(50 + 42 * Math.sin(t * 0.55));
+    $("sStruct").value = Math.round(45 + 30 * Math.sin(t * 0.23 + 1.2));
+    updateExplorer();
+  }
+  requestAnimationFrame(tick);
+}
+function stopAuto() { auto = false; $("pause").textContent = "Play"; $("pause").setAttribute("aria-pressed", "true"); }
+$("pause").addEventListener("click", () => {
+  if (auto) stopAuto(); else { auto = true; t0 = performance.now(); $("pause").textContent = "Pause"; $("pause").setAttribute("aria-pressed", "false"); }
+});
+["sStruct", "sEnv"].forEach(id => $(id).addEventListener("input", () => { stopAuto(); updateExplorer(); }));
+if (!auto) $("pause").textContent = "Play";
+updateExplorer();
+requestAnimationFrame(tick);
+
+/* ---------------- Documents ---------------- */
+const state = { docs: [], running: false, result: null };
+if (window.pdfjsLib) {
+  try {
+    const src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = src;
+  } catch (e) { /* main-thread fallback */ }
+}
+function nextId() { return "D" + (state.docs.length ? Math.max(...state.docs.map(d => +d.id.slice(1))) + 1 : 1); }
+function chunk(text, size) { const out = []; const c = text.replace(/\r/g, ""); for (let i = 0; i < c.length; i += size) out.push(c.slice(i, i + size)); return out.length ? out : [""]; }
+
+async function readPdf(file) {
+  if (!window.pdfjsLib) throw new Error("The PDF reader did not load. Check your connection and reload the page.");
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    let s = ""; for (const it of tc.items) { s += it.str; s += it.hasEOL ? "\n" : " "; }
+    pages.push({ loc: "p." + p, text: s.replace(/[ \t]+/g, " ").trim() });
+    if (p % 25 === 0) setStep("read", "active", `${file.name}: page ${p} of ${pdf.numPages}`);
+  }
+  return pages;
+}
+async function addFile(file) {
+  const lower = file.name.toLowerCase(); let pages;
+  if (lower.endsWith(".pdf")) pages = await readPdf(file);
+  else if (lower.endsWith(".docx")) {
+    if (!window.mammoth) throw new Error("The Word reader did not load. Save the file as PDF instead.");
+    const r = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+    pages = chunk(r.value, 3000).map((t, i) => ({ loc: "sec." + (i + 1), text: t }));
+  } else pages = chunk(await file.text(), 3000).map((t, i) => ({ loc: "sec." + (i + 1), text: t }));
+  const chars = pages.reduce((a, p) => a + p.text.length, 0);
+  if (chars < 200) throw new Error(`${file.name} has almost no readable text. If it is a scanned PDF, use a text-based version.`);
+  state.docs.push({ id: nextId(), name: file.name, pages, chars });
+}
+function renderDocs() {
+  $("docs").innerHTML = state.docs.map(d => `<li><div><span class="id">${d.id}</span>${esc(d.name)}<span class="meta">${d.pages.length} ${d.pages[0].loc.startsWith("p.") ? "pages" : "sections"} · ${Math.round(d.chars / 1000)}k characters</span></div><button type="button" data-rm="${d.id}" aria-label="Remove ${esc(d.name)}">Remove</button></li>`).join("");
+  $("nodocs").hidden = state.docs.length > 0;
+  updateRun();
+}
+function updateRun() { $("run").disabled = state.running || !state.docs.length || !$("company").value.trim(); }
+async function handleFiles(list) {
+  clearErr();
+  setStep("read", "active");
+  for (const f of list) { try { await addFile(f); renderDocs(); } catch (e) { showErr(e.message || String(e)); } }
+  setStep("read", state.docs.length ? "done" : "", state.docs.length ? `${state.docs.length} file(s)` : "");
+}
+$("docs").addEventListener("click", e => { const id = e.target.getAttribute && e.target.getAttribute("data-rm"); if (id) { state.docs = state.docs.filter(d => d.id !== id); renderDocs(); } });
+const drop = $("drop");
+drop.addEventListener("click", () => $("file").click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } });
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); handleFiles(e.dataTransfer.files); });
+$("file").addEventListener("change", e => { handleFiles(e.target.files); e.target.value = ""; });
+$("company").addEventListener("input", updateRun);
+$("addPaste").addEventListener("click", () => {
+  const t = $("pasteText").value.trim();
+  if (t.length < 100) { showErr("Paste at least a paragraph of text."); return; }
+  state.docs.push({ id: nextId(), name: $("pasteName").value.trim() || "Pasted text", pages: chunk(t, 3000).map((x, i) => ({ loc: "sec." + (i + 1), text: x })), chars: t.length });
+  $("pasteText").value = ""; $("pasteName").value = ""; renderDocs();
+});
+
+/* ---------------- Progress UI ---------------- */
+function setStep(k, cls, t) { const li = document.querySelector(`#plist li[data-k="${k}"]`); if (!li) return; li.className = cls || ""; li.querySelector(".t").textContent = t || ""; }
+function resetSteps() { ["read", "select", "model", "report"].forEach(k => setStep(k, k === "read" && state.docs.length ? "done" : "", k === "read" && state.docs.length ? `${state.docs.length} file(s)` : "")); }
+function showErr(m) { $("perr").innerHTML = `<div class="error" role="alert">${esc(m)}</div>`; }
+function clearErr() { $("perr").innerHTML = ""; }
+
+/* ---------------- Evidence selection ---------------- */
+const KEYWORDS = ["board", "committee", "delegat", "approv", "reports to", "reporting", "managing director", "chief executive", "ceo", "key managerial", "kmp", "promoter", "founder", "centrali", "decentrali", "hierarch", "layer", "span", "sop", "standard operating", "procedure", "policy", "compliance", "manual", "authority", "senior management", "segment", "division", "business unit", "vertical", "functional", "matrix", "region", "integrat", "cross-functional", "coordinat", "network", "hub", "outsourc", "program", "restructur", "reorgani", "organisation structure", "organization structure", "risk", "regulat", "competition", "volatil", "uncertain", "disrupt", "crisis", "demand", "guidance", "shortage", "outlook", "operations control", "chief operating", "head of", "president", "subsidiar"];
+function buildExcerpts(budget) {
+  const chosen = []; let used = 0; const CAP = 4000; const seen = new Set();
+  const add = (d, p) => { const t = p.text.slice(0, CAP); if (used + t.length > budget) return false; chosen.push(`[${d.id} ${p.loc}] ${t}`); used += t.length; seen.add(d.id + p.loc); return true; };
+  for (const d of state.docs) if (d.chars <= 15000) d.pages.forEach(p => add(d, p));
+  for (const d of state.docs) if (d.chars > 15000) d.pages.slice(0, 3).forEach(p => add(d, p));
+  const ranked = [];
+  for (const d of state.docs) for (const p of d.pages) {
+    if (seen.has(d.id + p.loc) || p.text.length < 80) continue;
+    const t = p.text.toLowerCase(); let s = 0; for (const k of KEYWORDS) if (t.includes(k)) s++;
+    if (s >= 2) ranked.push({ d, p, s });
+  }
+  ranked.sort((a, b) => b.s - a.s);
+  for (const r of ranked) add(r.d, r.p);
+  return { text: chosen.join("\n\n"), count: chosen.length, used };
+}
+
+/* ---------------- Run ---------------- */
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const company = $("company").value.trim();
+  if (!company || !state.docs.length || state.running) return;
+  state.running = true; updateRun(); clearErr(); resetSteps();
+  $("pTitle").textContent = "Working on " + company;
+  setStep("select", "active");
+  const ex = buildExcerpts(320000);
+  setStep("select", "done", `${ex.count} pages`);
+  setStep("model", "active");
+  const start = Date.now();
+  const timer = setInterval(() => setStep("model", "active", `${Math.round((Date.now() - start) / 1000)}s`), 1000);
+  try {
+    const index = state.docs.map(d => `${d.id}: ${d.name} (${d.pages.length} ${d.pages[0].loc.startsWith("p.") ? "pages" : "sections"})`).join("\n");
+    const r = await fetch("/api/diagnose", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ company, notes: $("notes").value.trim(), index, excerpts: ex.text }) });
+    const data = await r.json().catch(() => ({ error: r.status === 504 ? "The analysis took longer than the server allows. Try again, or remove optional documents." : `The server returned status ${r.status}.` }));
+    clearInterval(timer);
+    if (!r.ok || !data.result) throw new Error(data.error || "Something went wrong. Try again.");
+    setStep("model", "done", `${Math.round((Date.now() - start) / 1000)}s`);
+    setStep("report", "active");
+    state.result = { company, data: data.result, model: data.model, at: new Date() };
+    renderResult();
+    setStep("report", "done");
+    $("pTitle").textContent = "Report ready";
+    $("results").scrollIntoView();
+  } catch (err) {
+    clearInterval(timer);
+    setStep("model", "", "");
+    $("pTitle").textContent = "That run did not finish";
+    showErr(err.message || String(err));
+  } finally { state.running = false; updateRun(); }
+});
+
+/* ---------------- Results ---------------- */
+function tone(v) {
+  const s = String(v || "").toLowerCase();
+  if (!s || s.startsWith("insufficient") || s.startsWith("not")) return "c-na";
+  if (/^(high|complex|unstable|tall|mechanistic|reciprocal)/.test(s)) return "c-hot";
+  if (/^(medium|moderate|low-moderate|high-moderate|mixed|sequential)/.test(s)) return "c-warn";
+  if (/^(low|simple|stable|flat|organic|pooled)/.test(s)) return "c-ok";
+  return "c-acc";
+}
+function chip(v) { const s = String(v || "n/a"); return s.length > 28 ? `<span class="longval">${esc(s)}</span>` : `<span class="chip ${tone(s)}">${esc(s)}</span>`; }
+function evList(ev) { return (ev && ev.length) ? `<ul class="ev">${ev.map(x => `<li><span class="ref">${esc(x.ref)}</span> <span class="chip c-na">${esc(x.tag)}</span><br>${x.quote ? `<q>${esc(x.quote)}</q>` : ""}</li>`).join("")}</ul>` : `<p class="hint">No evidence items listed.</p>`; }
+function findRating(rs, words) { return rs.find(r => words.some(w => (String(r.indicator) + " " + String(r.framework)).toLowerCase().includes(w))); }
+
+function renderResult() {
+  const { company, data } = state.result;
+  const c = data.context || {};
+  const out = $("resultsInner");
+  $("results").hidden = false;
+  if (data.pack_ok === false) {
+    out.innerHTML = `<div class="card"><h3 class="ct">Not enough to diagnose ${esc(c.company || company)}</h3><p>The minimum evidence is missing:</p><ul class="plain">${(data.missing || []).map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>`;
+    return;
+  }
+  const order = { high: 0, medium: 1, low: 2 };
+  const bns = (data.bottlenecks || []).slice().sort((a, b) => (order[String(a.severity).toLowerCase()] ?? 3) - (order[String(b.severity).toLowerCase()] ?? 3));
+  const count = (s) => bns.filter(b => String(b.severity).toLowerCase() === s).length;
+  const rs = data.ratings || [];
+  const unc = findRating(rs, ["uncertainty level", "uncertainty"]);
+  const d = data.design || {};
+  let h = `<div class="sec-head"><div class="eyebrow">Diagnosis</div><div><h2>${esc(c.company || company)}</h2><p>${esc([c.industry, c.size, c.geography, c.stage].filter(Boolean).join(" · ") || "Context not stated in the uploads")}</p></div></div>`;
+  h += `<div class="summary">
+    <div><div class="k">Bottlenecks</div><div class="co">${bns.length} found</div><div class="sub">${count("high")} high · ${count("medium")} medium · ${count("low")} low</div></div>
+    <div><div class="k">Environment</div><div class="v">${esc(unc ? unc.rating : "n/a")}</div><div class="sub">uncertainty (Duncan)</div></div>
+    <div><div class="k">Design</div><div class="v">${esc(d.classification || "n/a")}</div><div class="sub">${esc(d.score || "")}</div></div>
+    <div><div class="k">Evidence</div><div class="v">${state.docs.length}</div><div class="sub">document(s) read</div></div>
+    <div><div class="k">Model</div><div class="v" style="font-size:20px;margin-top:12px">${esc(state.result.model || "")}</div><div class="sub">${esc(state.result.at.toLocaleString())}</div></div>
+  </div>`;
+  h += `<div class="toolbar"><p class="hint">${c.gaps && c.gaps.filter(Boolean).length ? "Evidence gaps: " + esc(c.gaps.filter(Boolean).join("; ")) : "Ranked by severity. Open any card's evidence to see why it was flagged."}</p><div class="btns"><button type="button" class="btn" id="copy">Copy report</button><button type="button" class="btn" id="print">Save as PDF</button></div></div>`;
+  h += `<div class="bns">`;
+  if (!bns.length) h += `<div class="card"><p>No bottleneck pattern matched the ratings. See the ratings and the patterns that could not be checked below.</p></div>`;
+  bns.forEach((b, i) => {
+    const sev = String(b.severity || "").toLowerCase();
+    h += `<article class="bn ${esc(sev)}">
+      <div class="bn-head"><div><span class="num">Bottleneck ${i + 1} · ${esc((b.patterns || []).join(", "))}</span><h3>${esc(b.title)}</h3></div>
+      <div class="chips"><span class="chip ${sev === "high" ? "c-hot" : sev === "medium" ? "c-warn" : "c-ok"}">${esc(b.severity)} severity</span><span class="chip c-acc">${esc(b.confidence)} confidence</span></div></div>
+      <p>${esc(b.summary)}</p>
+      <details class="why"><summary>Show evidence: why this diagnosis?</summary><div class="why-grid">
+        <div><h4>Evidence</h4>${evList(b.evidence)}</div>
+        <div><h4>Rule applied</h4><p style="font-size:14px">${esc(b.rule_applied)}</p></div>
+        <div><h4>Reasoning</h4><ol class="reason">${(b.reasoning || []).map(r => `<li>${esc(r)}</li>`).join("")}</ol></div>
+      </div></details>
+      <div class="opts">${(b.options || []).map(o => `<div class="opt"><span class="code">${esc(o.code)}</span><b>${esc(o.name)}</b><dl><dt>Benefit</dt><dd>${esc(o.benefit)}</dd><dt>Risk</dt><dd>${esc(o.risk)}</dd><dt>Trade-off</dt><dd>${esc(o.tradeoff)}</dd>${o.fit ? `<dt>Why here</dt><dd>${esc(o.fit)}</dd>` : ""}</dl></div>`).join("")}</div>
+      ${b.evidence_needed ? `<p class="hint"><b>To choose between options:</b> ${esc(b.evidence_needed)}</p>` : ""}
+    </article>`;
+  });
+  h += `</div><div class="two"><div class="card"><h3 class="ct">Framework ratings</h3>`;
+  const groups = [];
+  rs.forEach(r => { const k = r.framework || "Other"; let g = groups.find(x => x.k === k); if (!g) groups.push(g = { k, rows: [] }); g.rows.push(r); });
+  groups.forEach(g => {
+    h += `<div class="rgroup"><h4 class="rghead">${esc(g.k)}</h4>`;
+    g.rows.forEach(r => {
+      const ev = r.evidence || [];
+      h += `<div class="rrow"><div><div class="nm">${esc(r.indicator)}</div><div class="cf">${esc(r.confidence || "")} confidence</div></div><div>${chip(r.rating)}</div><details><summary>Evidence (${ev.length})</summary>${r.basis ? `<p class="hint" style="margin:6px 0 8px">${esc(r.basis)}</p>` : ""}${evList(ev)}</details></div>`;
+    });
+    h += `</div>`;
+  });
+  h += `</div><div style="display:grid;gap:20px"><div class="card"><h3 class="ct">Could not be checked</h3>`;
+  const na = data.not_assessable || [];
+  h += na.length ? na.map(n => `<div class="na-row"><span class="ref">${esc(n.pattern)}</span><div>${esc(n.reason)}${n.needed ? `<div class="hint">Would need: ${esc(n.needed)}</div>` : ""}</div></div>`).join("") : `<p class="hint">Every pattern could be checked.</p>`;
+  h += `</div><div class="card"><h3 class="ct">Limits and judgment</h3><ul class="plain">${(data.limitations || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  const rd = (data.rule_disagreements || []).filter(Boolean);
+  if (rd.length) h += `<p class="hint" style="margin-top:12px"><b>Where the model's judgment differed from the rules:</b></p><ul class="plain">${rd.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  h += `</div></div></div>`;
+  out.innerHTML = h;
+  $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportText()); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy report", 2000); } catch (e) { showErr("Copy was blocked by the browser."); } });
+  $("print").addEventListener("click", () => window.print());
+}
+
+function reportText() {
+  const { company, data } = state.result; const c = data.context || {}; const L = [];
+  L.push(`BOTTLENECK DETECTOR: ${c.company || company}`, `Documents: ${state.docs.map(d => d.id + " " + d.name).join("; ")}`, `Model: ${state.result.model}`, "");
+  L.push("RATINGS"); (data.ratings || []).forEach(r => L.push(`- ${r.framework} / ${r.indicator}: ${r.rating} (${r.confidence}) [${(r.evidence || []).map(e => e.ref).join(", ")}]`));
+  if (data.design) L.push(`- Overall design: ${data.design.classification} ${data.design.score || ""}`);
+  L.push("", "BOTTLENECKS");
+  (data.bottlenecks || []).forEach((b, i) => {
+    L.push(`${i + 1}. ${b.title} [${(b.patterns || []).join(", ")}] Severity ${b.severity}, confidence ${b.confidence}`, `   ${b.summary}`);
+    (b.evidence || []).forEach(e => L.push(`   Evidence ${e.ref} (${e.tag}): "${e.quote}"`));
+    L.push(`   Rule: ${b.rule_applied}`);
+    (b.options || []).forEach(o => L.push(`   Option ${o.code} ${o.name}. Benefit: ${o.benefit}. Risk: ${o.risk}. Trade-off: ${o.tradeoff}.`));
+  });
+  L.push("", "NOT ASSESSABLE"); (data.not_assessable || []).forEach(n => L.push(`- ${n.pattern}: ${n.reason} (needs ${n.needed})`));
+  L.push("", "LIMITATIONS"); (data.limitations || []).forEach(l => L.push("- " + l));
+  return L.join("\n");
+}
+renderDocs();
+</script>
+</body>
+</html>
