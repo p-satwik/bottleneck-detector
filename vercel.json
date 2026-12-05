@@ -1,5 +1,5 @@
 {
   "functions": {
-    "api/diagnose.js": { "maxDuration": 60 }
+    "api/diagnose.js": { "maxDuration": 300 }
   }
 }
