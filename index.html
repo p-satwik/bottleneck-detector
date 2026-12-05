@@ -313,6 +313,19 @@ ol.reason { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 
 ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
 .na-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .na-row:last-child { border-bottom: 0; }
+.balance { display: grid; grid-template-columns: minmax(260px, 1fr) 1.2fr; gap: 24px; align-items: center; }
+@media (max-width: 760px) { .balance { grid-template-columns: 1fr; } }
+.balance svg { width: 100%; height: auto; max-height: 200px; }
+.beam { transition: transform 1.2s cubic-bezier(.3,1.4,.5,1); transform-origin: 180px 70px; }
+.iface { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.iface:last-child { border-bottom: 0; }
+.iface small { grid-column: 1 / -1; color: var(--muted); }
+.mod { display: grid; grid-template-columns: 120px 1fr; gap: 10px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mod:last-child { border-bottom: 0; }
+.mod span { font: 600 11px/1.9 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.cbd { display: grid; gap: 2px; font-size: 14px; padding: 8px 10px; border-radius: 10px; background: var(--ok-soft); margin-bottom: 8px; }
+.cbd b { color: var(--ok); font-weight: 700; }
+.alt { font-size: 14px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--raise); border: 1px dashed var(--line); }
 .fade-in { animation: fadeUp .6s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
@@ -361,7 +374,7 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
       </div>
       <div class="hero-stats">
         <div><b>5</b><span>frameworks</span></div>
-        <div><b>10</b><span>bottleneck patterns</span></div>
+        <div><b>11</b><span>bottleneck patterns</span></div>
         <div><b>100%</b><span>quotes checked on the page</span></div>
       </div>
     </div>
@@ -411,7 +424,7 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
       <div class="pipeline">
         <div class="pstep"><div class="pnode"><svg viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M8 3h9l5 5v17H8z"/><path d="M17 3v5h5M11 13h8M11 17h8M11 21h5"/></svg></div><span class="n">01</span><h3>Scan</h3><p>Reads every page in your browser and marks the ones that talk about governance, risk, segments and coordination.</p></div>
         <div class="pstep"><div class="pnode"><svg viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><path d="M17 17l7 7"/><path d="M9 12h6"/></svg></div><span class="n">02</span><h3>Rate</h3><p>Applies five frameworks with fixed Low, Medium and High rules. Environment first, because it decides how much speed matters.</p></div>
-        <div class="pstep"><div class="pnode"><svg viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="5" width="9" height="7" rx="2"/><rect x="16" y="5" width="9" height="7" rx="2"/><path d="M7.5 12v4h13v-4M14 16v4"/><rect x="9" y="20" width="10" height="5" rx="2" stroke="var(--hot)"/></svg></div><span class="n">03</span><h3>Diagnose</h3><p>Matches the ratings against ten bottleneck patterns, then sets severity and confidence by rule.</p></div>
+        <div class="pstep"><div class="pnode"><svg viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="5" width="9" height="7" rx="2"/><rect x="16" y="5" width="9" height="7" rx="2"/><path d="M7.5 12v4h13v-4M14 16v4"/><rect x="9" y="20" width="10" height="5" rx="2" stroke="var(--hot)"/></svg></div><span class="n">03</span><h3>Diagnose</h3><p>Weighs coordination demand against capacity, matches eleven bottleneck patterns, and separates intentional controls from real delays.</p></div>
         <div class="pstep"><div class="pnode"><svg viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M5 14l6 6L23 8"/></svg></div><span class="n">04</span><h3>Verify</h3><p>Checks every quotation against its cited page, then lays out options with benefit, risk and trade-off.</p></div>
       </div>
     </div>
@@ -545,8 +558,8 @@ const LENSES = [
     flag: "A mechanistic design in an unstable environment: no slack when conditions shift.",
     kw: [["centrali", "centralized"], ["decentrali", "decentralized"], ["empower", "empower"], ["standard", "standard"], ["rule", "rules"], ["formal", "formal"], ["flexib", "flexibility"], ["agil", "agile"], ["innovat", "innovation"], ["team", "team"]] },
   { k: "F3", name: "Interdependence", short: "Interdependence", who: "Thompson, 1967", c: "--l3",
-    what: "How much units depend on each other to get work done: pooled, sequential or reciprocal, and the coordination each needs.",
-    flag: "Reciprocal work held together only by rules and the chain of command.",
+    what: "How much units depend on each other, rated interface by interface: pooled, sequential or reciprocal. Also checks whether the core operation has buffers against shocks.",
+    flag: "Reciprocal work held together only by rules, or a tightly coupled core with no buffers to absorb shocks.",
     kw: [["integrat", "integrated"], ["network", "network"], ["schedul", "schedule"], ["coordinat", "coordination"], ["depend", "dependence"], ["supply chain", "supply chain"], ["end-to-end", "end-to-end"], ["shared", "shared"], ["operations control", "ops control"], ["turnaround", "turnaround"]] },
   { k: "F4", name: "Forms and linkages", short: "Forms & links", who: "Daft; Galbraith", c: "--l4",
     what: "How people are grouped (functional, divisional, matrix) and how strongly units are tied together across the hierarchy.",
@@ -923,7 +936,7 @@ function level3(v) { const s = lc(v); if (/^high|^tall|^complex/.test(s)) return
 const VB = { ok: ["ok", "verified on page"], near: ["near", "close match"], no: ["no", "not found on page"], tag: ["tag", "inference"] };
 function quotes(ev, c) {
   if (!ev || !ev.length) return `<p class="hint">No quotations listed.</p>`;
-  return ev.map(e => { const v = VB[e._v || "tag"]; return `<div class="quote" style="--c:var(${c || "--accent"})"><div class="meta"><span class="ref">${esc(e.ref)}</span><span class="vb ${v[0]}">${v[1]}</span><span class="vb tag">${esc(e.tag)}</span></div>${e.quote ? `<q>${esc(e.quote)}</q>` : ""}</div>`; }).join("");
+  return ev.map(e => { const v = VB[e._v || "tag"]; return `<div class="quote" style="--c:var(${c || "--accent"})"><div class="meta"><span class="ref">${esc(e.ref)}</span><span class="vb ${v[0]}">${v[1]}</span><span class="vb tag">${esc(e.tag)}</span>${e.construct ? `<span class="vb tag">${esc(e.construct)}</span>` : ""}${e.date ? `<span class="vb tag">${esc(e.date)}</span>` : ""}</div>${e.quote ? `<q>${esc(e.quote)}</q>` : ""}</div>`; }).join("");
 }
 function signals(k) {
   const t = state.totals && state.totals[k]; if (!t) return "";
@@ -951,7 +964,7 @@ function renderResult() {
   const unc = findR(rs, "F5", ["uncertainty"]), cx = findR(rs, "F5", ["complex"]), dy = findR(rs, "F5", ["dynam", "change", "stab"]);
   const d = data.design || {};
   const hier = findR(rs, "F1", ["hierarch"]), cen = findR(rs, "F1", ["centrali"]);
-  const inter = findR(rs, "F3", ["interdepend", ""]); const form = findR(rs, "F4", ["form", "group"]), link = findR(rs, "F4", ["link"]);
+  const inter = findR(rs, "F3", ["interdepend"]) || rs.find(r => lensKey(r) === "F3" && !lc(r.indicator).includes("buffer")); const buf = findR(rs, "F3", ["buffer"]); const form = findR(rs, "F4", ["form", "group"]), link = findR(rs, "F4", ["link"]);
 
   // Environment quadrant
   const cxs = lc(cx && cx.rating), dys = lc(dy && dy.rating), us = lc(unc && unc.rating);
@@ -989,18 +1002,31 @@ function renderResult() {
   const f2 = `<div class="val">${esc(d.classification || "n/a")}</div><div class="scale"><div class="track"></div><div class="mk" style="left:${pos}%"></div></div><div class="scale-ends"><span>Mechanistic</span><span>Mixed</span><span>Organic</span></div><p class="hint">${esc(d.score || "")} ${esc(d.note || "")}</p>`;
   const it = lc(inter && inter.rating);
   const icon = (t) => t === "p" ? `<svg viewBox="0 0 52 26"><circle cx="10" cy="13" r="5" fill="none" stroke="currentColor"/><circle cx="42" cy="13" r="5" fill="none" stroke="currentColor"/><rect x="20" y="9" width="12" height="8" rx="2" fill="currentColor" opacity=".4"/></svg>` : t === "s" ? `<svg viewBox="0 0 52 26"><circle cx="8" cy="13" r="5" fill="none" stroke="currentColor"/><circle cx="26" cy="13" r="5" fill="none" stroke="currentColor"/><circle cx="44" cy="13" r="5" fill="none" stroke="currentColor"/><path d="M13 13h8M31 13h8" stroke="currentColor"/></svg>` : `<svg viewBox="0 0 52 26"><circle cx="8" cy="13" r="5" fill="none" stroke="currentColor"/><circle cx="26" cy="6" r="5" fill="none" stroke="currentColor"/><circle cx="44" cy="13" r="5" fill="none" stroke="currentColor"/><path d="M12 10l10-3M22 9l-10 4M30 7l10 4M40 13l-10-4" stroke="currentColor"/></svg>`;
-  const f3 = `<div class="val">${esc((inter && inter.rating) || "n/a")}</div><div class="seg3">${[["p", "Pooled"], ["s", "Sequential"], ["r", "Reciprocal"]].map(([k, lab]) => `<div class="${it.startsWith(lab.toLowerCase()) ? "on" : ""}">${icon(k)}${lab}</div>`).join("")}</div>`;
+  const f3 = `<div class="val">${esc((inter && inter.rating) || "n/a")}</div><div class="seg3">${[["p", "Pooled"], ["s", "Sequential"], ["r", "Reciprocal"]].map(([k, lab]) => `<div class="${it.startsWith(lab.toLowerCase()) ? "on" : ""}">${icon(k)}${lab}</div>`).join("")}</div>
+    <div class="meter"><span>Buffering</span><div class="segs ${level3(buf && buf.rating) ? "" : "na"}">${[1, 2, 3].map(i => `<i class="${i <= level3(buf && buf.rating) ? "on" : ""}"></i>`).join("")}</div><em>${esc((buf && buf.rating) || "No evidence")}</em></div>
+    ${(data.interfaces || []).length ? `<div><div class="hint" style="font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Interfaces</div>${data.interfaces.map(x => `<div class="iface"><b>${esc(x.units)}</b><span>${chip(x.type)} <span class="chip ${lc(x.fit) === "misfit" ? "c-hot" : lc(x.fit) === "fit" ? "c-ok" : "c-na"}">${esc(x.fit || "?")}</span></span><small>${esc(x.mechanisms || "")} ${x.ref ? "· " + esc(x.ref) : ""}</small></div>`).join("")}</div>` : ""}`;
   const ladderOn = linkL === 3 ? 6 : linkL === 2 ? 4 : linkL === 1 ? 2 : 0;
   const f4 = `<div class="val">${esc((form && form.rating) || "n/a")}</div><div class="ladder">${[1, 2, 3, 4, 5, 6].map(i => `<div class="${i <= ladderOn ? "on" : ""}" style="height:${18 + i * 9}px"></div>`).join("")}</div><div class="ladder-l">${["Info", "Liaison", "Task force", "Integr.", "Teams", "Relational"].map(s => `<span>${s}</span>`).join("")}</div><p class="hint">Linkage strength: ${esc((link && link.rating) || "n/a")}</p>`;
+  const cb = data.coordination_balance || {}; const lv = (v) => ({ high: 3, medium: 2, low: 1 })[lc(v).split(/[^a-z]/)[0]] || 0;
+  const dL = lv(cb.demand), cL = lv(cb.capacity), tilt = dL && cL ? Math.max(-9, Math.min(9, (dL - cL) * 4.5)) : 0;
+  const vcls = /under/i.test(cb.verdict) ? "v-hot" : /over/i.test(cb.verdict) ? "v-warn" : /balanced/i.test(cb.verdict) ? "v-ok" : "";
+  const pan = (x, lab, val, col) => `<g><line x1="${x}" y1="70" x2="${x}" y2="96" stroke="var(--muted)"/><path d="M${x - 48} 96 h96 a48 22 0 0 1 -96 0z" fill="${col}" fill-opacity=".18" stroke="${col}"/>${[...Array(lv(val))].map((_, i) => `<rect x="${x - 30 + i * 21}" y="${84 - 0}" width="17" height="12" rx="3" fill="${col}"/>`).join("")}</g>`;
+  const lbl = (x, lab, val) => `<text x="${x}" y="162" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="JetBrains Mono, monospace">${lab}</text><text x="${x}" y="180" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" font-family="Bricolage Grotesque, sans-serif">${esc(val || "n/a")}</text>`;
+  h += `<div class="card fade-in" style="margin-bottom:18px"><div class="balance"><svg viewBox="0 0 360 188" role="img" aria-label="Coordination demand against capacity"><path d="M180 70 L168 134 h24z" fill="var(--line)"/><g class="beam" id="beam" style="transform:rotate(0deg)"><line x1="70" y1="70" x2="290" y2="70" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>${pan(70, "DEMAND", cb.demand, "var(--hot)")}${pan(290, "CAPACITY", cb.capacity, "var(--accent)")}</g><circle cx="180" cy="70" r="6" fill="var(--ink)"/>${lbl(70, "DEMAND", cb.demand)}${lbl(290, "CAPACITY", cb.capacity)}</svg>
+    <div><span class="eyebrow">Coordination balance · Daft's information-processing view</span><h3 class="ct" style="margin-top:8px;font-size:26px">${esc(cb.verdict || "Not assessed")}</h3><p class="sub" style="margin-bottom:10px">Demand for coordination comes from uncertainty and interdependence. Capacity comes from vertical and horizontal linkages. A bottleneck is likely where demand outweighs capacity; the opposite means wasted coordination.</p>${cb.basis ? `<div class="verdict ${vcls}"><p style="color:inherit">${esc(cb.basis)}</p></div>` : ""}</div></div></div>`;
+  state.tilt = tilt;
+  const mods = (c.modifiers || []).filter(m => m && m.value); const cbds = (data.controls_by_design || []).filter(x => x && x.item);
+  h += `<div class="duo"><div class="card fade-in"><h3 class="ct">Context modifiers</h3><p class="sub">Same rules for every company; these adjust how the evidence is read.</p>${mods.length ? mods.map(m => `<div class="mod"><span>${esc(m.modifier)}</span><div><b>${esc(m.value)}</b>${m.effect ? `<div class="hint">${esc(m.effect)}${m.ref ? " · " + esc(m.ref) : ""}</div>` : ""}</div></div>`).join("") : `<p class="hint">No modifiers recorded.</p>`}</div>
+    <div class="card fade-in"><h3 class="ct">Control by design</h3><p class="sub">Slowness that is intentional (safety, regulation, fiduciary duty). Kept out of the bottleneck count.</p>${cbds.length ? cbds.map(x => `<div class="cbd"><b>${esc(x.item)}</b><span class="hint">${esc(x.reason || "")}${x.ref ? " · " + esc(x.ref) : ""}${x.effect ? " · " + esc(x.effect) : ""}</span></div>`).join("") : `<p class="hint">No intentional controls identified in the uploads.</p>`}</div></div>`;
   h += `<h3 class="secl">Five lenses</h3><div class="lenses-res">${lensCard("F5", f5, byK("F5"))}${lensCard("F1", f1, byK("F1"))}${lensCard("F2", f2, byK("F2"))}${lensCard("F3", f3, byK("F3"))}${lensCard("F4", f4, byK("F4"))}</div>`;
 
   // Bottlenecks
   const PAT = {
     P1: [["Centralization", "F1", ["centrali"]], ["Uncertainty", "F5", ["uncertainty"]]], P2: [["Centralization", "F1", ["centrali"]], ["Hierarchy", "F1", ["hierarch"]]],
-    P3: [["Design", "F2", null], ["Change", "F5", ["dynam", "change", "stab"]]], P4: [["Interdependence", "F3", ["interdepend", ""]], ["Linkages", "F4", ["link"]]],
-    P5: [["Interdependence", "F3", ["interdepend", ""]], ["Change", "F5", ["dynam", "change", "stab"]]], P6: [["Form", "F4", ["form", "group"]], ["Complexity", "F1", ["complex"]]],
+    P3: [["Design", "F2", null], ["Change", "F5", ["dynam", "change", "stab"]]], P4: [["Interdependence", "F3", ["interdepend"]], ["Linkages", "F4", ["link"]]],
+    P5: [["Interdependence", "F3", ["interdepend"]], ["Change", "F5", ["dynam", "change", "stab"]]], P6: [["Form", "F4", ["form", "group"]], ["Complexity", "F1", ["complex"]]],
     P7: [["Form", "F4", ["form", "group"]]], P8: [["Form", "F4", ["form", "group"]], ["Linkages", "F4", ["link"]]],
-    P9: [["Formalization", "F1", ["formali"]], ["Change", "F5", ["dynam", "change", "stab"]]], P10: [["Linkages", "F4", ["link"]], ["Uncertainty", "F5", ["uncertainty"]]]
+    P9: [["Formalization", "F1", ["formali"]], ["Change", "F5", ["dynam", "change", "stab"]]], P10: [["Linkages", "F4", ["link"]], ["Uncertainty", "F5", ["uncertainty"]]], P11: [["Interdependence", "F3", ["interdepend"]], ["Buffering", "F3", ["buffer"]], ["Change", "F5", ["dynam", "change", "stab"]]]
   };
   h += `<h3 class="secl">Bottlenecks</h3><div class="bns">`;
   if (!bns.length) h += `<div class="card"><p>No bottleneck pattern matched the ratings. Check the patterns that could not be assessed below before reading this as a clean bill of health.</p></div>`;
@@ -1010,14 +1036,15 @@ function renderResult() {
     h += `<article class="bn ${esc(sev)} fade-in"><div class="bn-head"><div><span class="num">Bottleneck ${i + 1} · ${esc((b.patterns || []).join(", "))}</span><h3>${esc(b.title)}</h3></div><div class="chips"><span class="chip ${sev === "high" ? "c-hot" : sev === "medium" ? "c-warn" : "c-ok"}">${esc(b.severity)} severity</span><span class="chip c-acc">${esc(b.confidence)} confidence</span></div></div>
       ${conds.length ? `<div class="formula">${conds.join('<span class="op">+</span>')}<span class="op">→</span><div class="res"><span>${esc(p0 || "")}</span><b>${esc(b.title)}</b></div></div>` : ""}
       <p style="margin:0">${esc(b.summary)}</p>
-      <div class="opts">${(b.options || []).map(o => `<div class="opt"><span class="code">${esc(o.code)}</span><b>${esc(o.name)}</b><div class="tri"><div><span>Benefit</span>${esc(o.benefit)}</div><div><span>Risk</span>${esc(o.risk)}</div><div><span>Trade-off</span>${esc(o.tradeoff)}</div>${o.fit ? `<div><span>Why here</span>${esc(o.fit)}</div>` : ""}</div></div>`).join("")}</div>
-      <details class="ev"><summary>Show evidence: why this diagnosis?</summary><div class="why-grid"><div><h5>Evidence</h5>${quotes(b.evidence)}</div><div><h5>Rule applied</h5><p style="font-size:14px;margin:0">${esc(b.rule_applied)}</p></div><div><h5>Reasoning</h5><ol class="reason">${(b.reasoning || []).map(r => `<li>${esc(r)}</li>`).join("")}</ol></div>${b.evidence_needed ? `<div><h5>To choose between options</h5><p style="font-size:14px;margin:0">${esc(b.evidence_needed)}</p></div>` : ""}</div></details></article>`;
+      <div class="opts">${(b.options || []).map(o => `<div class="opt"><span class="code">${esc(o.code)}</span><b>${esc(o.name)}</b><div class="tri"><div><span>Benefit</span>${esc(o.benefit)}</div><div><span>Risk</span>${esc(o.risk)}</div><div><span>Trade-off</span>${esc(o.tradeoff)}</div>${o.fit ? `<div><span>Why here</span>${esc(o.fit)}</div>` : ""}${o.assumption ? `<div><span>Assumes</span>${esc(o.assumption)}</div>` : ""}</div></div>`).join("")}</div>
+      <details class="ev"><summary>Show evidence: why this diagnosis?</summary><div class="why-grid"><div><h5>Evidence</h5>${quotes(b.evidence)}</div><div><h5>Rule applied</h5><p style="font-size:14px;margin:0">${esc(b.rule_applied)}</p></div><div><h5>Reasoning</h5><ol class="reason">${(b.reasoning || []).map(r => `<li>${esc(r)}</li>`).join("")}</ol></div>${b.alternative_explanation ? `<div><h5>Could also be explained by</h5><p class="alt">${esc(b.alternative_explanation)}</p></div>` : ""}${b.control_by_design && !/^none/i.test(b.control_by_design) ? `<div><h5>Control by design</h5><p style="font-size:14px;margin:0">${esc(b.control_by_design)}</p></div>` : ""}${b.evidence_needed ? `<div><h5>To choose between options</h5><p style="font-size:14px;margin:0">${esc(b.evidence_needed)}</p></div>` : ""}</div></details></article>`;
   });
   h += `</div>`;
   const na = data.not_assessable || []; const rd = (data.rule_disagreements || []).filter(Boolean);
   h += `<div class="duo"><div class="card"><h3 class="ct">Could not be checked</h3><p class="sub">Patterns that need evidence the uploads did not have.</p>${na.length ? na.map(n => `<div class="na-row"><span class="ref">${esc(n.pattern)}</span><div>${esc(n.reason)}${n.needed ? `<div class="hint">Would need: ${esc(n.needed)}</div>` : ""}</div></div>`).join("") : `<p class="hint">Every pattern could be checked.</p>`}</div>
     <div class="card"><h3 class="ct">Limits and judgment</h3><p class="sub">What public documents cannot show.</p><ul class="plain">${(data.limitations || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>${rd.length ? `<p class="hint" style="margin-top:12px"><b>Where the model's judgment differed from the rules:</b></p><ul class="plain">${rd.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div></div>`;
   out.innerHTML = h;
+  requestAnimationFrame(() => setTimeout(() => { const bm = $("beam"); if (bm) bm.style.transform = `rotate(${-state.tilt}deg)`; }, 300));
   drawOrg($("orgRes"), oScore, uScore, { levels, links: linkL ? (linkL - 1) / 2 : 0, caption: `${levels} levels · ${d.classification || "design n/a"}` });
   $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportText()); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy report", 2000); } catch (e) { showErr("Copy was blocked by the browser."); } });
   $("print").addEventListener("click", () => window.print());
@@ -1028,12 +1055,18 @@ function reportText() {
   L.push(`BOTTLENECK DETECTOR: ${c.company || company}`, `Documents: ${state.docs.map(d => d.id + " " + d.name).join("; ")}`, `Model: ${state.result.model}. Quotes verified on the page: ${verify.ok} of ${verify.total}.`, "");
   L.push("RATINGS"); (data.ratings || []).forEach(r => L.push(`- ${r.framework} / ${r.indicator}: ${r.rating} (${r.confidence}) [${(r.evidence || []).map(e => e.ref).join(", ")}]`));
   if (data.design) L.push(`- Overall design: ${data.design.classification} ${data.design.score || ""}`);
+  (data.interfaces || []).forEach(x => L.push(`- Interface ${x.units}: ${x.type}, ${x.fit} (${x.mechanisms || ""}) [${x.ref || ""}]`));
+  const cb = data.coordination_balance; if (cb) L.push("", `COORDINATION BALANCE: demand ${cb.demand}, capacity ${cb.capacity}: ${cb.verdict}. ${cb.basis || ""}`);
+  L.push("", "CONTEXT MODIFIERS"); ((c.modifiers) || []).forEach(m => L.push(`- ${m.modifier}: ${m.value}. ${m.effect || ""} [${m.ref || ""}]`));
+  L.push("", "CONTROL BY DESIGN"); (data.controls_by_design || []).forEach(x => L.push(`- ${x.item} (${x.reason}) [${x.ref || ""}] ${x.effect || ""}`));
   L.push("", "BOTTLENECKS");
   (data.bottlenecks || []).forEach((b, i) => {
     L.push(`${i + 1}. ${b.title} [${(b.patterns || []).join(", ")}] Severity ${b.severity}, confidence ${b.confidence}`, `   ${b.summary}`);
     (b.evidence || []).forEach(e => L.push(`   Evidence ${e.ref} (${e.tag}${e._v ? ", " + VB[e._v][1] : ""}): "${e.quote}"`));
     L.push(`   Rule: ${b.rule_applied}`);
-    (b.options || []).forEach(o => L.push(`   Option ${o.code} ${o.name}. Benefit: ${o.benefit}. Risk: ${o.risk}. Trade-off: ${o.tradeoff}.`));
+    if (b.alternative_explanation) L.push(`   Alternative explanation: ${b.alternative_explanation}`);
+    if (b.control_by_design) L.push(`   Control by design: ${b.control_by_design}`);
+    (b.options || []).forEach(o => L.push(`   Option ${o.code} ${o.name}. Benefit: ${o.benefit}. Risk: ${o.risk}. Trade-off: ${o.tradeoff}.${o.assumption ? " Assumes: " + o.assumption + "." : ""}`));
   });
   L.push("", "NOT ASSESSABLE"); (data.not_assessable || []).forEach(n => L.push(`- ${n.pattern}: ${n.reason} (needs ${n.needed})`));
   L.push("", "LIMITATIONS"); (data.limitations || []).forEach(l => L.push("- " + l));
