@@ -13,6 +13,7 @@ const SCHEMA = `{
   "design": {"classification": "Mechanistic|Mixed|Organic|Insufficient evidence", "score": "e.g. 1.6 from 5 items", "note": ""},
   "coordination_balance": {"demand": "High|Medium|Low|Insufficient evidence", "capacity": "High|Medium|Low|Insufficient evidence", "verdict": "Under-coordinated|Balanced|Over-coordinated|Insufficient evidence", "basis": "one or two sentences applying Part D0"},
   "bottlenecks": [{"title": "plain-language name", "patterns": ["P1"], "severity": "High|Medium|Low", "confidence": "High|Medium|Low", "summary": "two sentences for a manager", "evidence": [{"ref": "", "quote": "", "date": "", "source_type": "", "construct": "", "tag": ""}], "rule_applied": "pattern conditions and severity steps applied, including any context modifier", "reasoning": ["step from evidence to conclusion, label inferences"], "alternative_explanation": "the pattern's Alt, applied to this company, and why the evidence still favours the bottleneck", "control_by_design": "none, or which part is intentional control and how severity was adjusted", "options": [{"code": "R1", "name": "", "benefit": "", "risk": "", "tradeoff": "", "assumption": "what must be true for this option to work", "fit": "why it fits this evidence"}], "evidence_needed": "what would help choose between options"}],
+  "pattern_check": [{"id": "P1", "status": "Met|Not met|Not assessable|Control by design", "note": "which conditions held or failed, in a few words"}],
   "not_assessable": [{"pattern": "P7", "reason": "", "needed": "document that would allow it"}],
   "limitations": [""],
   "rule_disagreements": [""]
@@ -33,7 +34,7 @@ ${excerpts}
 === OUTPUT ===
 Return ONE JSON object in exactly this shape:
 ${SCHEMA}
-Include a rating row for every indicator: F5 complexity, F5 dynamism, F5 uncertainty level; F1 centralization, formalization, hierarchy, specialization, complexity, CEO direct reports; F2 communication; F3 interdependence and F3 buffering of the technical core; F4 grouping form and linkage strength.\nList 2 to 4 interfaces, every context modifier the uploads support, every control by design found, and the coordination balance. Every evidence item must carry date, source_type and construct.
+Include a rating row for every indicator: F5 complexity, F5 dynamism, F5 uncertainty level; F1 centralization, formalization, hierarchy, specialization, complexity, CEO direct reports; F2 communication; F3 interdependence and F3 buffering of the technical core; F4 grouping form and linkage strength.\nList 2 to 4 interfaces, every context modifier the uploads support, every control by design found, and the coordination balance. Every evidence item must carry date, source_type and construct. pattern_check must list all eleven patterns P1 to P11; every Met pattern must appear in some bottleneck's patterns list.
 The "rating" field is ONE short label (High, Medium, Low, Complex, Unstable, Reciprocal, Functional, a number for CEO direct reports, or Insufficient evidence). Every explanation goes in "basis".
 An annual report and/or corporate governance report is enough to set pack_ok to true. If pack_ok is false, leave ratings and bottlenecks empty and list what is missing.`;
 }
