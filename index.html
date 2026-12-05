@@ -188,13 +188,20 @@ details.plain[open] summary { margin-bottom: 10px; }
 .stage.active span { font-weight: 700; }
 .run-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
 @media (max-width: 760px) { .run-body { grid-template-columns: 1fr; } }
-.viewer { background: #f4f2ec; color: #2a2a2a; border-radius: 14px; padding: 18px 20px; min-height: 300px; display: grid; grid-template-rows: auto 1fr; box-shadow: 0 16px 40px -28px rgba(0,0,0,.6); position: relative; overflow: hidden; }
-.viewer header { display: flex; justify-content: space-between; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #8a857a; border-bottom: 1px solid #ddd8cc; padding-bottom: 8px; margin-bottom: 10px; }
-.viewer .txt { font: 14px/1.7 Georgia, "Times New Roman", serif; max-height: 250px; overflow: hidden; mask-image: linear-gradient(#000 70%, transparent); }
-.viewer mark { background: color-mix(in srgb, var(--mk, #2b7fd4) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
-.viewer .scan { position: absolute; left: 0; right: 0; height: 60px; background: linear-gradient(transparent, rgba(36, 67, 208, .14), transparent); animation: scan 2.2s ease-in-out infinite; pointer-events: none; }
-@keyframes scan { from { top: 20px; } to { top: calc(100% - 60px); } }
-.viewer.idle { display: grid; place-items: center; text-align: center; color: #8a857a; font: 15px/1.5 var(--body); }
+.viewer { background: var(--raise); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-height: 300px; display: grid; grid-template-rows: auto 1fr auto; gap: 12px; }
+.viewer.idle { place-items: center; text-align: center; color: var(--muted); font-size: 15px; grid-template-rows: 1fr; }
+.vhead { display: flex; justify-content: space-between; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cells { display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; }
+.cells i { width: var(--cs, 11px); height: var(--cs, 11px); border-radius: 3px; background: var(--na-soft); transition: background .25s, opacity .3s, transform .2s, box-shadow .2s; }
+.cells i.lit { background: var(--c); opacity: var(--o, 1); }
+.cells.picking i:not(.pick) { opacity: .18; }
+.cells i.pick { box-shadow: 0 0 0 1.5px var(--ink); }
+.cells i.now { transform: scale(1.5); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c); z-index: 1; position: relative; }
+.vfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); min-height: 20px; }
+.vfoot b { color: var(--ink); font-weight: 600; }
+.legend { display: flex; gap: 12px; font-size: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend span::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--c); }
 .buckets { display: grid; gap: 10px; align-content: start; }
 .bucket { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; transition: border-color .3s, box-shadow .3s; }
 .bucket.on { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
@@ -479,7 +486,7 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
             <div class="stage" data-k="verify"><div class="bar"><i></i></div><span>Check every quote</span></div>
           </div>
           <div class="run-body">
-            <div class="viewer idle" id="viewer"><div>Upload an annual report to watch the detector read it, page by page.</div></div>
+            <div class="viewer idle" id="viewer"><div>Upload an annual report to see a map of where its signals sit.</div></div>
             <div class="buckets" id="buckets"></div>
           </div>
           <details class="plain">
@@ -755,7 +762,7 @@ function idleRun() {
   const n = state.docs.reduce((a, d) => a + d.pages.length, 0);
   setTitle(n ? `${n} pages loaded` : "Ready when you are");
   $("viewer").className = "viewer idle";
-  $("viewer").innerHTML = `<div>${n ? "Press Run diagnosis to watch the detector read the report, page by page." : "Upload an annual report to watch the detector read it, page by page."}</div>`;
+  $("viewer").innerHTML = `<div>${n ? "Press Run diagnosis to map where the report talks about environment, structure and coordination." : "Upload an annual report to see a map of where its signals sit."}</div>`;
   renderBuckets(null);
 }
 function renderBuckets(data, active) {
@@ -770,45 +777,50 @@ function setStage(k) {
   document.querySelectorAll(".stage").forEach(s => { const i = order.indexOf(s.dataset.k); s.className = "stage" + (idx < 0 ? "" : i < idx ? " done" : i === idx ? " active" : ""); });
 }
 function doneAll() { document.querySelectorAll(".stage").forEach(s => s.className = "stage done"); }
-function highlight(text, lensKeys) {
-  let html = esc(text);
-  for (const k of lensKeys) { const L = lensOf(k); for (const [stem] of L.kw) { const re = new RegExp("(" + stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[a-z]*)", "gi"); html = html.replace(re, `<mark style="--mk:var(${L.c})">$1</mark>`); } }
-  return html;
-}
-function showPage(d, p, lensKeys) {
-  const t = p.text; const low = t.toLowerCase();
-  let first = -1; for (const k of lensKeys) for (const [stem] of lensOf(k).kw) { const i = low.indexOf(stem); if (i >= 0 && (first < 0 || i < first)) first = i; }
-  const start = Math.max(0, (first < 0 ? 0 : first) - 160);
-  const snip = (start ? "… " : "") + t.slice(start, start + 900);
+function bucketOf(p) { let best = null, bn = 0; for (const B of BUCKETS) { const n = B.ks.reduce((a, k) => a + ((p._hits || {})[k] || 0), 0); if (n > bn) { bn = n; best = B; } } return { B: best, n: bn }; }
+function buildMap() {
+  const all = []; for (const d of state.docs) for (const p of d.pages) all.push({ d, p });
+  const cs = all.length > 260 ? 10 : all.length > 120 ? 13 : all.length > 40 ? 18 : 26;
   $("viewer").className = "viewer";
-  $("viewer").innerHTML = `<header><span>${esc(d.name.replace(/\.[a-z]+$/i, "").slice(0, 34))}</span><span>${esc(p.loc.replace("p.", "Page ").replace("sec.", "Section "))}</span></header><div class="txt">${highlight(snip, lensKeys)}</div><div class="scan"></div>`;
+  $("viewer").innerHTML = `<div class="vhead"><span>Report map · one square per page</span><span id="vcount">0 / ${all.length}</span></div><div class="cells" id="cells" style="--cs:${cs}px">${all.map(() => "<i></i>").join("")}</div><div class="vfoot"><span id="vnow">&nbsp;</span><span class="legend">${BUCKETS.map(B => `<span style="--c:var(${B.c})">${B.name}</span>`).join("")}</span></div>`;
+  return all;
 }
+const cellAt = (i) => $("cells") && $("cells").children[i];
+function locName(d, p) { return `${d.id} ${p.loc.replace("p.", "page ").replace("sec.", "section ")}`; }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function animateScan() {
-  const all = []; for (const d of state.docs) for (const p of d.pages) all.push({ d, p });
   const totals = scanAll();
+  const all = buildMap(); state.all = all;
   const live = {}; BUCKETS.forEach(B => live[B.id] = { pages: 0, words: {} });
-  const steps = Math.min(all.length, 36); const stride = Math.max(1, Math.floor(all.length / steps));
-  for (let s = 0; s < all.length; s += stride) {
-    const { d, p } = all[s];
-    let best = null, bestN = 0;
-    for (const B of BUCKETS) { const n = B.ks.reduce((a, k) => a + (p._hits[k] || 0), 0); if (n > bestN) { bestN = n; best = B; } }
-    // update counters proportionally to progress
-    const frac = Math.min(1, (s + stride) / all.length);
+  const per = Math.max(1, Math.ceil(all.length / 40));
+  for (let s = 0; s < all.length; s += per) {
+    let last = null;
+    for (let i = s; i < Math.min(all.length, s + per); i++) {
+      const { B, n } = bucketOf(all[i].p); const c = cellAt(i);
+      if (B && n >= 2) { c.classList.add("lit"); c.style.setProperty("--c", `var(${B.c})`); c.style.setProperty("--o", Math.min(1, .35 + n * .12)); last = { i, B }; }
+    }
+    const frac = Math.min(1, (s + per) / all.length);
     for (const B of BUCKETS) {
       live[B.id].pages = Math.round(B.ks.reduce((a, k) => Math.max(a, totals[k].pages), 0) * frac);
       const w = {}; for (const k of B.ks) for (const [lab, c] of Object.entries(totals[k].words)) w[lab] = Math.round((w[lab] || 0) + c * frac);
       live[B.id].words = w;
     }
-    if (best && bestN >= 2) showPage(d, p, best.ks);
-    renderBuckets(live, best && best.id);
-    setTitle(`Scanning page ${Math.min(all.length, s + 1)} of ${all.length}`);
-    await sleep(reduceMotion ? 0 : 110);
+    renderBuckets(live, last && last.B.id);
+    $("vcount").textContent = `${Math.min(all.length, s + per)} / ${all.length}`;
+    if (last) $("vnow").innerHTML = `<b>${esc(locName(all[last.i].d, all[last.i].p))}</b> · ${last.B.name.toLowerCase()} signals`;
+    setTitle(`Reading page ${Math.min(all.length, s + per)} of ${all.length}`);
+    await sleep(reduceMotion ? 0 : 70);
   }
   const final = {}; for (const B of BUCKETS) { const w = {}; let pages = 0; for (const k of B.ks) { pages = Math.max(pages, totals[k].pages); for (const [lab, c] of Object.entries(totals[k].words)) w[lab] = (w[lab] || 0) + c; } final[B.id] = { pages, words: w }; }
   renderBuckets(final);
   state.totals = totals; state.final = final;
+}
+function markPicked(items) {
+  const set = new Set(items.map(x => x.p));
+  state.all.forEach((x, i) => { if (set.has(x.p)) cellAt(i).classList.add("pick"); });
+  $("cells").classList.add("picking");
+  $("vnow").innerHTML = `<b>${items.length} pages</b> selected as evidence`;
 }
 
 /* ---------------- Quote verification ---------------- */
@@ -840,7 +852,7 @@ function verifyAll(data) {
 async function animateVerify(v) {
   $("viewer").className = "viewer idle";
   const R = 62, C = 2 * Math.PI * R;
-  $("viewer").innerHTML = `<div style="display:grid;place-items:center;gap:10px"><svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="#ddd8cc" stroke-width="8"/><circle id="ringArc" cx="75" cy="75" r="${R}" fill="none" stroke="#23845a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 75 75)"/><text id="ringNum" x="75" y="82" text-anchor="middle" font-size="30" font-weight="700" font-family="Bricolage Grotesque, sans-serif" fill="#2a2a2a">0</text></svg><div>quotations found word for word on the page they cite</div><div style="font-size:13px">${v.total - v.ok} could not be matched and are marked in the report</div></div>`;
+  $("viewer").innerHTML = `<div style="display:grid;place-items:center;gap:10px"><svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="ringArc" cx="75" cy="75" r="${R}" fill="none" stroke="var(--ok)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 75 75)"/><text id="ringNum" x="75" y="82" text-anchor="middle" font-size="30" font-weight="700" font-family="Bricolage Grotesque, sans-serif" fill="var(--ink)">0</text></svg><div>quotations found word for word on the page they cite</div><div style="font-size:13px">${v.total - v.ok} could not be matched and are marked in the report</div></div>`;
   const steps = 24;
   for (let i = 1; i <= steps; i++) {
     const n = Math.round(v.ok * i / steps);
@@ -865,13 +877,13 @@ $("form").addEventListener("submit", async (e) => {
     await animateScan();
     setStage("pick");
     const ex = buildExcerpts(320000);
-    setTitle(`Picked ${ex.items.length} pages of evidence`);
+    setTitle(`Picked ${ex.items.length} pages of evidence`); markPicked(ex.items);
     await sleep(600);
     setStage("apply");
     setTitle("Applying the five frameworks");
-    let ci = 0; const cyc = ex.items.filter(x => x.p.text.length > 200);
-    const showNext = () => { if (!cyc.length) return; const it = cyc[ci++ % cyc.length]; let best = BUCKETS[0], bn = -1; for (const B of BUCKETS) { const n = B.ks.reduce((a, k) => a + ((it.p._hits || {})[k] || 0), 0); if (n > bn) { bn = n; best = B; } } showPage(it.d, it.p, best.ks); renderBuckets(state.final, best.id); };
-    showNext(); cycleTimer = setInterval(showNext, 2400);
+    let ci = 0; const pickedIdx = state.all.map((x, i) => i).filter(i => cellAt(i).classList.contains("pick") && bucketOf(state.all[i].p).B);
+    const showNext = () => { if (!pickedIdx.length) return; const prev = $("cells").querySelector(".now"); if (prev) prev.classList.remove("now"); const i = pickedIdx[ci++ % pickedIdx.length]; const { B } = bucketOf(state.all[i].p); const c = cellAt(i); c.style.setProperty("--c", `var(${B.c})`); c.classList.add("now"); $("vnow").innerHTML = `Weighing <b>${esc(locName(state.all[i].d, state.all[i].p))}</b> against ${B.ks.map(k => lensOf(k).short).join(" and ")}`; renderBuckets(state.final, B.id); };
+    showNext(); cycleTimer = setInterval(showNext, 900);
     const index = state.docs.map(d => `${d.id}: ${d.name} (${d.pages.length} ${d.pages[0].loc.startsWith("p.") ? "pages" : "sections"})`).join("\n");
     const r = await fetch("/api/diagnose", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ company, notes: $("notes").value.trim(), index, excerpts: ex.text }) });
     const data = await r.json().catch(() => ({ error: r.status === 504 ? "The analysis took longer than the server allows. Try again, or remove optional documents." : `The server returned status ${r.status}.` }));
