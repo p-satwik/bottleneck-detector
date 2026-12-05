@@ -326,6 +326,15 @@ ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14
 .cbd { display: grid; gap: 2px; font-size: 14px; padding: 8px 10px; border-radius: 10px; background: var(--ok-soft); margin-bottom: 8px; }
 .cbd b { color: var(--ok); font-weight: 700; }
 .alt { font-size: 14px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--raise); border: 1px dashed var(--line); }
+.pchk { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 900px) { .pchk { grid-template-columns: repeat(6, 1fr); } }
+.ptile { border-radius: 10px; padding: 8px 6px; text-align: center; border: 1px solid var(--line); background: var(--raise); cursor: default; }
+.ptile b { display: block; font: 700 15px var(--display); }
+.ptile span { font: 600 9px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.ptile.met { background: var(--hot-soft); border-color: color-mix(in srgb, var(--hot) 40%, transparent); color: var(--hot); }
+.ptile.not { color: var(--muted); }
+.ptile.na { border-style: dashed; color: var(--na); }
+.ptile.cbd { background: var(--ok-soft); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 .fade-in { animation: fadeUp .6s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
@@ -342,6 +351,13 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
   body { background: #fff; }
   section.block { padding: 0; border: 0; }
   .bn, .card, .lcard { break-inside: avoid; }
+  .duo, .lenses-res, .opts, .balance, .run-body { display: block !important; }
+  .duo > *, .lenses-res > *, .opts > * { margin-bottom: 12px; }
+  .opt, .grid2x2, .formula, .bn-head, .quote, .iface, .mod, .cbd, .ptile { break-inside: avoid; }
+  .card, .lcard, .bn { box-shadow: none; }
+  .fade-in { animation: none !important; }
+  h2, h3, .secl { break-after: avoid; }
+  .pchk { grid-template-columns: repeat(6, 1fr) !important; }
 }
 </style>
 </head>
@@ -1018,6 +1034,13 @@ function renderResult() {
   const mods = (c.modifiers || []).filter(m => m && m.value); const cbds = (data.controls_by_design || []).filter(x => x && x.item);
   h += `<div class="duo"><div class="card fade-in"><h3 class="ct">Context modifiers</h3><p class="sub">Same rules for every company; these adjust how the evidence is read.</p>${mods.length ? mods.map(m => `<div class="mod"><span>${esc(m.modifier)}</span><div><b>${esc(m.value)}</b>${m.effect ? `<div class="hint">${esc(m.effect)}${m.ref ? " · " + esc(m.ref) : ""}</div>` : ""}</div></div>`).join("") : `<p class="hint">No modifiers recorded.</p>`}</div>
     <div class="card fade-in"><h3 class="ct">Control by design</h3><p class="sub">Slowness that is intentional (safety, regulation, fiduciary duty). Kept out of the bottleneck count.</p>${cbds.length ? cbds.map(x => `<div class="cbd"><b>${esc(x.item)}</b><span class="hint">${esc(x.reason || "")}${x.ref ? " · " + esc(x.ref) : ""}${x.effect ? " · " + esc(x.effect) : ""}</span></div>`).join("") : `<p class="hint">No intentional controls identified in the uploads.</p>`}</div></div>`;
+  const pc = data.pattern_check || [];
+  if (pc.length) {
+    const PN = { P1: "Decisions wait at the top", P2: "Hierarchy overload", P3: "Rigidity", P4: "Coordination failure", P5: "Cascade risk", P6: "Functional overload", P7: "Dual authority", P8: "Silos", P9: "Rule rigidity", P10: "Over-coordination", P11: "Tight coupling" };
+    const cls = (s) => /^met/i.test(s) ? ["met", "Met"] : /control/i.test(s) ? ["cbd", "Intent."] : /assess/i.test(s) ? ["na", "No data"] : ["not", "Not met"];
+    const byId = {}; pc.forEach(x => byId[String(x.id).toUpperCase()] = x);
+    h += `<div class="card fade-in" style="margin-bottom:18px"><h3 class="ct">All eleven patterns checked</h3><p class="sub">Red = condition met, green = intentional control, dashed = not enough evidence. Hover a tile for the reason.</p><div class="pchk">${Object.keys(PN).map(id => { const x = byId[id] || { status: "Not assessable", note: "not reported by the model" }; const [c, lab] = cls(x.status || ""); return `<div class="ptile ${c}" title="${esc(PN[id] + ": " + (x.note || x.status || ""))}"><b>${id}</b><span>${lab}</span></div>`; }).join("")}</div></div>`;
+  }
   h += `<h3 class="secl">Five lenses</h3><div class="lenses-res">${lensCard("F5", f5, byK("F5"))}${lensCard("F1", f1, byK("F1"))}${lensCard("F2", f2, byK("F2"))}${lensCard("F3", f3, byK("F3"))}${lensCard("F4", f4, byK("F4"))}</div>`;
 
   // Bottlenecks
@@ -1068,6 +1091,7 @@ function reportText() {
     if (b.control_by_design) L.push(`   Control by design: ${b.control_by_design}`);
     (b.options || []).forEach(o => L.push(`   Option ${o.code} ${o.name}. Benefit: ${o.benefit}. Risk: ${o.risk}. Trade-off: ${o.tradeoff}.${o.assumption ? " Assumes: " + o.assumption + "." : ""}`));
   });
+  if ((data.pattern_check || []).length) { L.push("", "PATTERN CHECK"); data.pattern_check.forEach(x => L.push(`- ${x.id}: ${x.status}. ${x.note || ""}`)); }
   L.push("", "NOT ASSESSABLE"); (data.not_assessable || []).forEach(n => L.push(`- ${n.pattern}: ${n.reason} (needs ${n.needed})`));
   L.push("", "LIMITATIONS"); (data.limitations || []).forEach(l => L.push("- " + l));
   return L.join("\n");
