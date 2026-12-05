@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") { res.status(405).json({ error: "Use POST." }); return; }
   const key = process.env.GEMINI_API_KEY;
   if (!key) { res.status(500).json({ error: "The server has no GEMINI_API_KEY. Add it in Vercel > Settings > Environment Variables, then redeploy." }); return; }
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const models = (process.env.GEMINI_MODEL || "gemini-3.5-flash,gemini-3.5-flash-lite").split(",").map(m => m.trim()).filter(Boolean);
 
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = null; } }
@@ -48,16 +48,23 @@ module.exports = async (req, res) => {
   const system = RULES + "\n\nYou are the Organizational Bottleneck Detector. You have no internet access and must not use any knowledge of the company that is not in the excerpts. Cite refs exactly as given in square brackets.";
 
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text: buildTask(body) }] }],
-        generationConfig: { temperature: 0.2, responseMimeType: "application/json", maxOutputTokens: 32768 }
-      })
-    });
-    const data = await r.json().catch(() => ({}));
+    let r, data, model;
+    for (let i = 0; i < models.length; i++) {
+      model = models[i];
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: "user", parts: [{ text: buildTask(body) }] }],
+          generationConfig: { temperature: 0.2, responseMimeType: "application/json", maxOutputTokens: 32768 }
+        })
+      });
+      data = await r.json().catch(() => ({}));
+      const msg = (data && data.error && data.error.message) || "";
+      const modelProblem = (r.status === 400 || r.status === 404 || r.status === 403) && /model|not found|no longer available|not supported/i.test(msg);
+      if (r.ok || !modelProblem || i === models.length - 1) break;
+    }
     if (!r.ok) {
       const msg = (data && data.error && data.error.message) || `Gemini returned status ${r.status}.`;
       const friendly = r.status === 429 ? "The free Gemini quota is used up for now. Wait a minute (or until tomorrow for the daily limit) and try again." : msg;
