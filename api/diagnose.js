@@ -5,10 +5,14 @@ const RULES = require("../rules.js");
 const SCHEMA = `{
   "pack_ok": true,
   "missing": ["what is missing from the minimum pack, if anything"],
-  "context": {"company": "", "industry": "", "size": "", "geography": "", "stage": "", "strategy": "", "documents": [{"id": "D1", "covers": ""}], "gaps": [""]},
-  "ratings": [{"framework": "F5 Environmental uncertainty", "indicator": "Complexity", "rating": "ONE short label only", "confidence": "High|Medium|Low|Insufficient evidence", "basis": "one sentence naming the rule applied", "evidence": [{"ref": "D1 p.12", "quote": "exact quote under 25 words", "tag": "FACT|COMPANY CLAIM|THIRD-PARTY CLAIM|INFERENCE"}]}],
+  "context": {"company": "", "industry": "", "size": "", "geography": "", "stage": "", "strategy": "", "documents": [{"id": "D1", "covers": "", "date": "FY or publication date", "source_type": "statutory filing|company document|news|job posting|review"}], "gaps": ["construct: document that would fill it"],
+    "modifiers": [{"modifier": "Industry|Size|Regulation|Ownership|Life-cycle stage", "value": "short label", "effect": "how it changes the reading or severity, citing Part C", "ref": "D1 p.3"}]},
+  "controls_by_design": [{"item": "the approval or rule", "reason": "safety|regulatory|fiduciary", "ref": "D1 p.50", "effect": "excluded from P1/P2/P9 or severity lowered"}],
+  "ratings": [{"framework": "F5 Environmental uncertainty", "indicator": "Complexity", "rating": "ONE short label only", "confidence": "High|Medium|Low|Insufficient evidence", "basis": "one sentence naming the rule applied", "evidence": [{"ref": "D1 p.12", "quote": "exact quote under 25 words", "date": "FY25 or undated", "source_type": "statutory filing", "construct": "F5 Complexity", "tag": "FACT|COMPANY CLAIM|THIRD-PARTY CLAIM|INFERENCE"}]}],
+  "interfaces": [{"units": "Unit A and Unit B", "type": "Pooled|Sequential|Reciprocal", "mechanisms": "coordination mechanisms evidenced", "fit": "Fit|Misfit|Unclear", "ref": "D1 p.20"}],
   "design": {"classification": "Mechanistic|Mixed|Organic|Insufficient evidence", "score": "e.g. 1.6 from 5 items", "note": ""},
-  "bottlenecks": [{"title": "plain-language name", "patterns": ["P1"], "severity": "High|Medium|Low", "confidence": "High|Medium|Low", "summary": "two sentences for a manager", "evidence": [{"ref": "", "quote": "", "tag": ""}], "rule_applied": "pattern conditions and severity steps applied", "reasoning": ["step from evidence to conclusion, label inferences"], "options": [{"code": "R1", "name": "", "benefit": "", "risk": "", "tradeoff": "", "fit": "why it fits this evidence"}], "evidence_needed": "what would help choose between options"}],
+  "coordination_balance": {"demand": "High|Medium|Low|Insufficient evidence", "capacity": "High|Medium|Low|Insufficient evidence", "verdict": "Under-coordinated|Balanced|Over-coordinated|Insufficient evidence", "basis": "one or two sentences applying Part D0"},
+  "bottlenecks": [{"title": "plain-language name", "patterns": ["P1"], "severity": "High|Medium|Low", "confidence": "High|Medium|Low", "summary": "two sentences for a manager", "evidence": [{"ref": "", "quote": "", "date": "", "source_type": "", "construct": "", "tag": ""}], "rule_applied": "pattern conditions and severity steps applied, including any context modifier", "reasoning": ["step from evidence to conclusion, label inferences"], "alternative_explanation": "the pattern's Alt, applied to this company, and why the evidence still favours the bottleneck", "control_by_design": "none, or which part is intentional control and how severity was adjusted", "options": [{"code": "R1", "name": "", "benefit": "", "risk": "", "tradeoff": "", "assumption": "what must be true for this option to work", "fit": "why it fits this evidence"}], "evidence_needed": "what would help choose between options"}],
   "not_assessable": [{"pattern": "P7", "reason": "", "needed": "document that would allow it"}],
   "limitations": [""],
   "rule_disagreements": [""]
@@ -29,7 +33,7 @@ ${excerpts}
 === OUTPUT ===
 Return ONE JSON object in exactly this shape:
 ${SCHEMA}
-Include a rating row for every indicator: F5 complexity, F5 dynamism, F5 uncertainty level; F1 centralization, formalization, hierarchy, specialization, complexity, CEO direct reports; F2 communication; F3 interdependence; F4 grouping form and linkage strength.
+Include a rating row for every indicator: F5 complexity, F5 dynamism, F5 uncertainty level; F1 centralization, formalization, hierarchy, specialization, complexity, CEO direct reports; F2 communication; F3 interdependence and F3 buffering of the technical core; F4 grouping form and linkage strength.\nList 2 to 4 interfaces, every context modifier the uploads support, every control by design found, and the coordination balance. Every evidence item must carry date, source_type and construct.
 The "rating" field is ONE short label (High, Medium, Low, Complex, Unstable, Reciprocal, Functional, a number for CEO direct reports, or Insufficient evidence). Every explanation goes in "basis".
 An annual report and/or corporate governance report is enough to set pack_ok to true. If pack_ok is false, leave ratings and bottlenecks empty and list what is missing.`;
 }
