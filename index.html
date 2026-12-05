@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bottleneck Detector</title>
-<meta name="description" content="Find where decisions get stuck. A DWO project from IIM Lucknow that reads a company's own documents and flags structural bottlenecks, with the evidence behind every call.">
+<meta name="description" content="Find where decisions get stuck. A DWO project from IIM Lucknow that reads a company's annual report and flags structural bottlenecks, with the page behind every call.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -12,32 +12,26 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script src="rules.js"></script>
 <style>
-/* Direction: an org chart drawn like a blueprint. Cool paper, cobalt ink, a hot red reserved for where work piles up. */
+/* Direction: an org chart drawn like a blueprint. Cool ink on graph paper, cobalt for structure, hot red only where work piles up. */
 :root {
-  --paper: #eef0f4;
-  --surface: #ffffff;
-  --ink: #121722;
-  --muted: #5a6273;
-  --line: #d5d9e2;
-  --accent: #2443d0;
-  --accent-soft: #e4e9fb;
-  --hot: #d23b30; --hot-soft: #fbe8e6;
-  --warn: #b97a00; --warn-soft: #fbf0d6;
-  --ok: #23845a; --ok-soft: #e1f2e9;
-  --na: #6d7484; --na-soft: #eceef2;
-  --grid: rgba(36, 67, 208, .07);
+  --paper: #eef0f4; --surface: #ffffff; --raise: #f6f7fa; --ink: #121722; --muted: #5a6273; --line: #d8dce4;
+  --accent: #2443d0; --accent-soft: #e4e9fb;
+  --hot: #d23b30; --hot-soft: #fbe8e6; --warn: #b97a00; --warn-soft: #fbf0d6; --ok: #23845a; --ok-soft: #e1f2e9;
+  --na: #6d7484; --na-soft: #eceef2; --grid: rgba(36, 67, 208, .07);
+  --l5: #2b7fd4; --l1: #7a4fd6; --l2: #c2410c; --l3: #0f8a7a; --l4: #b7791f;
   --display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
   --body: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  --radius: 14px;
+  --radius: 16px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0e1219; --surface: #161b25; --ink: #e8ebf2; --muted: #9aa2b4; --line: #2a3140;
+    --paper: #0d1118; --surface: #151a23; --raise: #1b212c; --ink: #e9ecf3; --muted: #9aa2b4; --line: #283040;
     --accent: #7d95ff; --accent-soft: #1d2645;
     --hot: #ff7a6e; --hot-soft: #3a1f1d; --warn: #f0b545; --warn-soft: #362b14; --ok: #5fcf97; --ok-soft: #15302a;
-    --na: #a1a8b8; --na-soft: #222835; --grid: rgba(125, 149, 255, .07);
+    --na: #a1a8b8; --na-soft: #222835; --grid: rgba(125, 149, 255, .06);
+    --l5: #6cb0ff; --l1: #b296ff; --l2: #ff9a5c; --l3: #4fd6c2; --l4: #f2c14e;
     color-scheme: dark;
   }
 }
@@ -47,197 +41,287 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { text-wrap: balance; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.sr { position: absolute; left: -9999px; }
+p, li, dd { overflow-wrap: anywhere; }
 
 /* Nav */
-.nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.nav { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--paper) 84%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; color: var(--ink); }
-.brand svg { flex: none; }
-.nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: 14px; font-weight: 500; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 17px var(--display); letter-spacing: -.02em; text-decoration: none; color: var(--ink); }
+.nav ul { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; font-size: 14px; font-weight: 500; }
 .nav ul a { color: var(--muted); text-decoration: none; }
 .nav ul a:hover { color: var(--ink); }
 .course { font: 500 12px var(--mono); color: var(--muted); }
 @media (max-width: 760px) { .nav ul, .course { display: none; } }
 
-/* Hero */
-.hero { position: relative; padding: 64px 0 56px; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; border-bottom: 1px solid var(--line); }
-.hero .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; }
-@media (max-width: 960px) { .hero .wrap { grid-template-columns: 1fr; } }
-.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-h1 { font: 700 clamp(40px, 5.6vw, 68px)/1.02 var(--display); letter-spacing: -.035em; margin: 16px 0 18px; text-wrap: balance; }
-h1 em { color: var(--hot); font-style: normal; }
-.lede { font-size: 18px; color: var(--muted); max-width: 34em; margin: 0 0 26px; }
-.cta { display: flex; gap: 12px; flex-wrap: wrap; }
-.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px var(--body); padding: 12px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; }
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px var(--body); padding: 12px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; transition: transform .15s, background .2s; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn:not(:disabled):hover { transform: translateY(-1px); }
-.btn { transition: transform .15s; }
+.btn.small { padding: 8px 13px; font-size: 14px; border-radius: 10px; }
 
-/* Explorer */
-.explorer { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px -30px rgba(18, 23, 34, .35); }
+/* Hero */
+.hero { position: relative; padding: 64px 0 64px; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; border-bottom: 1px solid var(--line); }
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; }
+@media (max-width: 960px) { .hero .wrap { grid-template-columns: 1fr; } }
+h1 { font: 700 clamp(40px, 5.6vw, 68px)/1.02 var(--display); letter-spacing: -.035em; margin: 16px 0 18px; }
+h1 em { color: var(--hot); font-style: normal; }
+.lede { font-size: 18px; color: var(--muted); max-width: 34em; margin: 0 0 26px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-stats { display: flex; gap: 28px; margin-top: 34px; flex-wrap: wrap; }
+.hero-stats div { display: grid; }
+.hero-stats b { font: 700 28px/1 var(--display); letter-spacing: -.02em; }
+.hero-stats span { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.explorer { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 30px 60px -40px rgba(18, 23, 34, .5); }
 .explorer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .explorer-top span { font: 500 12px var(--mono); color: var(--muted); }
-.pause { font: 500 12px var(--mono); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--muted); cursor: pointer; }
-#org { width: 100%; height: auto; display: block; background: var(--paper); border-radius: 12px; }
+.pill-btn { font: 500 12px var(--mono); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--muted); cursor: pointer; }
+.org-svg { width: 100%; height: auto; display: block; background: var(--raise); border-radius: 14px; }
 .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
 @media (max-width: 520px) { .sliders { grid-template-columns: 1fr; } }
-.slider label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+.slider label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
 .slider label span { font-weight: 500; color: var(--muted); font-family: var(--mono); font-size: 12px; }
 .slider input { width: 100%; accent-color: var(--accent); }
 .ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-family: var(--mono); }
-.verdict { margin-top: 14px; border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); display: grid; gap: 4px; transition: background .3s, border-color .3s; }
-.verdict b { font: 600 26px/1.1 var(--display); }
+.verdict { margin-top: 14px; border-radius: 14px; padding: 14px 16px; border: 1px solid var(--line); display: grid; gap: 4px; transition: background .3s, border-color .3s; }
+.verdict b { font: 700 22px/1.15 var(--display); letter-spacing: -.02em; }
 .verdict p { margin: 0; font-size: 14px; color: var(--muted); }
-.verdict .tag { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.v-hot { background: var(--hot-soft); border-color: color-mix(in srgb, var(--hot) 35%, transparent); }
-.v-hot .tag, .v-hot b { color: var(--hot); }
-.v-ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
-.v-ok .tag, .v-ok b { color: var(--ok); }
-.v-warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
-.v-warn .tag, .v-warn b { color: var(--warn); }
+.tag { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.v-hot { background: var(--hot-soft); border-color: color-mix(in srgb, var(--hot) 35%, transparent); } .v-hot .tag, .v-hot b { color: var(--hot); }
+.v-ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); } .v-ok .tag, .v-ok b { color: var(--ok); }
+.v-warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); } .v-warn .tag, .v-warn b { color: var(--warn); }
+.readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.readouts div { background: var(--raise); border-radius: 12px; padding: 10px 12px; }
+.readouts span { display: block; font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.readouts b { font: 600 15px/1.3 var(--display); }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .queue { animation: pulse 1.4s ease-in-out infinite; }
 
 /* Sections */
-section.block { padding: 80px 0; border-bottom: 1px solid var(--line); }
-.sec-head { display: grid; grid-template-columns: 220px 1fr; gap: 24px; margin-bottom: 36px; align-items: baseline; }
+section.block { padding: 88px 0; border-bottom: 1px solid var(--line); }
+.sec-head { display: grid; grid-template-columns: 220px 1fr; gap: 24px; margin-bottom: 40px; align-items: baseline; }
 @media (max-width: 760px) { .sec-head { grid-template-columns: 1fr; gap: 8px; } }
-h2 { font: 700 clamp(30px, 3.6vw, 44px)/1.08 var(--display); letter-spacing: -.03em; margin: 0; text-wrap: balance; }
-.sec-head p { margin: 10px 0 0; color: var(--muted); max-width: 40em; }
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
-@media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
-.step { padding: 22px; border-right: 1px solid var(--line); }
-.step:last-child { border-right: 0; }
-@media (max-width: 900px) { .step { border-bottom: 1px solid var(--line); } }
-.step .n { font: 500 12px var(--mono); color: var(--accent); }
-.step h3 { font: 700 18px/1.3 var(--body); margin: 10px 0 6px; }
-.step p { margin: 0; font-size: 14px; color: var(--muted); }
-.lenses { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-.lens { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 8px; align-content: start; }
-.lens .who { font: 500 11px var(--mono); color: var(--muted); letter-spacing: .04em; }
-.lens h3 { margin: 0; font: 700 17px/1.3 var(--body); }
-.lens p { margin: 0; font-size: 14px; color: var(--muted); }
-.lens .asks { font-size: 13px; border-top: 1px dashed var(--line); padding-top: 8px; }
+h2 { font: 700 clamp(30px, 3.6vw, 44px)/1.08 var(--display); letter-spacing: -.03em; margin: 0; }
+.sec-head p { margin: 10px 0 0; color: var(--muted); max-width: 42em; }
+
+/* Pipeline */
+.pipeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.pipeline::before { content: ""; position: absolute; left: 28px; right: 28px; top: 28px; height: 2px; background: var(--line); }
+.pipeline::after { content: ""; position: absolute; top: 25px; left: 28px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 20%, transparent); animation: travel 6s linear infinite; }
+@keyframes travel { from { left: 28px; } to { left: calc(100% - 36px); } }
+.pstep { position: relative; display: grid; gap: 10px; align-content: start; }
+.pnode { width: 56px; height: 56px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; position: relative; z-index: 1; }
+.pnode svg { width: 28px; height: 28px; }
+.pstep .n { font: 500 12px var(--mono); color: var(--accent); }
+.pstep h3 { margin: 0; font: 700 19px/1.25 var(--display); letter-spacing: -.02em; }
+.pstep p { margin: 0; font-size: 14px; color: var(--muted); }
+@media (max-width: 860px) { .pipeline { grid-template-columns: 1fr 1fr; } .pipeline::before, .pipeline::after { display: none; } }
+@media (max-width: 520px) { .pipeline { grid-template-columns: 1fr; } }
+
+/* Lens explorer */
+.lensbox { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+@media (max-width: 900px) { .lensbox { grid-template-columns: 1fr; } }
+.lens-tabs { display: grid; gap: 8px; align-content: start; }
+.lens-tab { text-align: left; display: grid; grid-template-columns: 12px 1fr; gap: 4px 12px; align-items: center; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; transition: border-color .2s, background .2s; }
+.lens-tab .dot { width: 10px; height: 10px; border-radius: 50%; }
+.lens-tab b { font: 700 16px var(--display); letter-spacing: -.01em; }
+.lens-tab small { grid-column: 2; color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.lens-tab[aria-selected="true"] { border-color: var(--ink); background: var(--raise); }
+.lens-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 26px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; min-height: 380px; }
+@media (max-width: 760px) { .lens-panel { grid-template-columns: 1fr; } }
+.lens-panel h3 { margin: 6px 0 8px; font: 700 26px/1.15 var(--display); letter-spacing: -.02em; }
+.lens-panel p { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+.lens-viz { background: var(--raise); border-radius: 16px; padding: 18px; display: grid; place-items: center; }
+.lens-viz svg { width: 100%; height: auto; max-height: 300px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.kchip { font: 500 12px var(--mono); padding: 5px 9px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); color: var(--ink); }
+.kchip i { font-style: normal; color: var(--muted); margin-left: 4px; }
+.flag { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--hot-soft); color: var(--hot); font-size: 14px; }
+.flag b { font-weight: 700; }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+.flow { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
 
 /* Analyse */
-.analyse { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 24px; align-items: start; }
-@media (max-width: 900px) { .analyse { grid-template-columns: 1fr; } }
+.analyse { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .analyse { grid-template-columns: 1fr; } }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
 .form { display: grid; gap: 18px; }
-.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-.field .opt { font-weight: 500; color: var(--muted); }
-input[type="text"], textarea { width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
-textarea { min-height: 80px; resize: vertical; }
-.drop { border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: var(--accent-soft); transition: background .2s; }
+.field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.field .optl { font-weight: 500; color: var(--muted); }
+input[type="text"], textarea { width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: var(--raise); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
+textarea { min-height: 70px; resize: vertical; }
+.drop { border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 14px; padding: 22px; text-align: center; cursor: pointer; background: var(--accent-soft); transition: background .2s; }
 .drop.over { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
 .drop strong { color: var(--accent); }
 .drop small { display: block; color: var(--muted); margin-top: 4px; font-size: 13px; }
-.sr { position: absolute; left: -9999px; }
-details.paste { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-details.paste summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
-details.paste[open] summary { margin-bottom: 10px; }
+details.plain { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+details.plain summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
+details.plain[open] summary { margin-bottom: 10px; }
 .docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .docs li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
 .docs .id { font: 500 12px var(--mono); color: var(--accent); margin-right: 6px; }
 .docs .meta { display: block; color: var(--muted); font-size: 12px; }
 .docs button { font: 500 12px var(--body); border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 8px; padding: 4px 8px; cursor: pointer; }
 .hint { font-size: 13px; color: var(--muted); margin: 0; }
-.progress { display: grid; gap: 14px; }
-.progress h3 { margin: 0; font: 600 26px/1.1 var(--display); }
-.plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.plist li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); }
-.plist li .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); }
-.plist li.active { color: var(--ink); font-weight: 600; }
-.plist li.active .dot { border-color: var(--accent); border-top-color: transparent; animation: spin .8s linear infinite; }
-.plist li.done { color: var(--ink); }
-.plist li.done .dot { background: var(--ok); border-color: var(--ok); }
-.plist li .t { font: 12px var(--mono); color: var(--muted); }
-@keyframes spin { to { transform: rotate(360deg); } }
-.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; font-size: 14px; color: var(--muted); }
 .error { background: var(--hot-soft); color: var(--hot); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+
+/* Run panel */
+.run { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; gap: 18px; }
+.run-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.run-head h3 { margin: 0; font: 700 28px/1.1 var(--display); letter-spacing: -.03em; }
+.run-head span { font: 500 12px var(--mono); color: var(--muted); }
+.stagebar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stage { display: grid; gap: 8px; }
+.stage .bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; position: relative; }
+.stage .bar i { position: absolute; inset: 0; width: 0; background: var(--ink); transition: width .4s; }
+.stage.active .bar i { width: 45%; animation: crawl 2.4s ease-in-out infinite alternate; }
+@keyframes crawl { from { width: 15%; } to { width: 85%; } }
+.stage.done .bar i { width: 100%; animation: none; }
+.stage span { font-size: 13px; color: var(--muted); }
+.stage.active span, .stage.done span { color: var(--ink); }
+.stage.active span { font-weight: 700; }
+.run-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .run-body { grid-template-columns: 1fr; } }
+.viewer { background: #f4f2ec; color: #2a2a2a; border-radius: 14px; padding: 18px 20px; min-height: 300px; display: grid; grid-template-rows: auto 1fr; box-shadow: 0 16px 40px -28px rgba(0,0,0,.6); position: relative; overflow: hidden; }
+.viewer header { display: flex; justify-content: space-between; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #8a857a; border-bottom: 1px solid #ddd8cc; padding-bottom: 8px; margin-bottom: 10px; }
+.viewer .txt { font: 14px/1.7 Georgia, "Times New Roman", serif; max-height: 250px; overflow: hidden; mask-image: linear-gradient(#000 70%, transparent); }
+.viewer mark { background: color-mix(in srgb, var(--mk, #2b7fd4) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+.viewer .scan { position: absolute; left: 0; right: 0; height: 60px; background: linear-gradient(transparent, rgba(36, 67, 208, .14), transparent); animation: scan 2.2s ease-in-out infinite; pointer-events: none; }
+@keyframes scan { from { top: 20px; } to { top: calc(100% - 60px); } }
+.viewer.idle { display: grid; place-items: center; text-align: center; color: #8a857a; font: 15px/1.5 var(--body); }
+.buckets { display: grid; gap: 10px; align-content: start; }
+.bucket { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; transition: border-color .3s, box-shadow .3s; }
+.bucket.on { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
+.bucket .top { display: flex; justify-content: space-between; align-items: baseline; }
+.bucket b { font: 700 15px var(--display); display: flex; align-items: center; gap: 8px; }
+.bucket b::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.bucket .cnt { font: 600 26px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.bucket small { color: var(--muted); font-size: 12px; }
+.ring { width: 150px; height: 150px; }
 
 /* Results */
 #results { scroll-margin-top: 70px; }
-.summary { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); margin-bottom: 20px; }
-@media (max-width: 900px) { .summary { grid-template-columns: 1fr 1fr; } }
-.summary > div { padding: 18px 20px; border-right: 1px solid var(--line); }
-.summary > div:last-child { border-right: 0; }
-@media (max-width: 900px) { .summary > div { border-bottom: 1px solid var(--line); } }
-.summary .k { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.summary .v { font: 600 34px/1.1 var(--display); margin-top: 6px; }
-.summary .co { font: 600 30px/1.1 var(--display); margin-top: 6px; }
-.summary .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-.toolbar .btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.toolbar .btn { padding: 9px 14px; font-size: 14px; }
+.res-head { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; margin-bottom: 28px; }
+@media (max-width: 760px) { .res-head { grid-template-columns: 1fr; } }
+.res-head h2 { font-size: clamp(38px, 5vw, 60px); }
+.res-head .ctx { color: var(--muted); margin-top: 8px; }
+.bigstat { text-align: right; }
+.bigstat b { font: 700 72px/0.9 var(--display); letter-spacing: -.04em; display: block; }
+.bigstat span { color: var(--muted); font-size: 14px; }
+.verified-pill { display: inline-flex; gap: 6px; align-items: center; margin-top: 10px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; }
+.verified-pill::before { content: "✓"; color: var(--ok); font-weight: 700; }
+.headline { font: 600 22px/1.35 var(--display); letter-spacing: -.015em; margin: 0 0 24px; max-width: 46em; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+@media (max-width: 860px) { .duo { grid-template-columns: 1fr; } }
+.card h3.ct { margin: 0 0 4px; font: 700 20px/1.2 var(--display); letter-spacing: -.02em; }
+.card .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.grid2x2 { display: grid; grid-template-columns: 22px 1fr 1fr; grid-template-rows: 1fr 1fr 22px; gap: 8px; }
+.grid2x2 .q { border-radius: 12px; padding: 12px; background: var(--raise); border: 1px solid var(--line); min-height: 96px; display: grid; align-content: start; gap: 2px; position: relative; }
+.grid2x2 .q small { font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.grid2x2 .q b { font: 600 14px/1.3 var(--display); }
+.grid2x2 .q.here { border: 2px solid var(--ink); background: var(--surface); }
+.grid2x2 .q .you { position: absolute; top: 10px; right: 10px; font: 600 10px var(--mono); background: var(--ink); color: var(--surface); padding: 3px 7px; border-radius: 999px; }
+.axis-y { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 11px var(--mono); color: var(--muted); text-align: center; }
+.axis-x { font: 500 11px var(--mono); color: var(--muted); text-align: center; }
+.fitline { margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; }
+.lenses-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.lcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 12px; align-content: start; position: relative; overflow: hidden; }
+.lcard::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: var(--c); }
+.lcard .lh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lcard .lh small { font: 500 11px var(--mono); color: var(--c); letter-spacing: .05em; text-transform: uppercase; }
+.lcard h4 { margin: 2px 0 0; font: 700 18px/1.2 var(--display); letter-spacing: -.02em; }
+.lcard .val { font: 700 24px/1.1 var(--display); letter-spacing: -.02em; }
+.meter { display: grid; grid-template-columns: 110px 1fr 84px; gap: 10px; align-items: center; font-size: 13px; }
+.meter .segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.meter .segs i { height: 8px; border-radius: 3px; background: var(--na-soft); }
+.meter .segs i.on { background: var(--c); }
+.meter .segs.na i { background: transparent; border: 1px dashed var(--line); }
+.meter em { font-style: normal; color: var(--muted); font-size: 12px; text-align: right; }
+.scale { position: relative; height: 34px; margin: 6px 4px 0; }
+.scale .track { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--l2), var(--l3)); opacity: .55; }
+.scale .mk { position: absolute; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink); transform: translateX(-50%); transition: left .8s cubic-bezier(.2,.8,.2,1); }
+.scale-ends { display: flex; justify-content: space-between; font: 500 11px var(--mono); color: var(--muted); }
+.seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg3 div { border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 12px; background: var(--raise); color: var(--muted); border: 1px solid var(--line); }
+.seg3 div svg { display: block; margin: 0 auto 4px; width: 52px; height: 26px; }
+.seg3 div.on { background: var(--surface); color: var(--ink); border: 2px solid var(--c); font-weight: 700; }
+.ladder { display: flex; align-items: flex-end; gap: 5px; height: 70px; }
+.ladder div { flex: 1; border-radius: 6px 6px 3px 3px; background: var(--na-soft); position: relative; }
+.ladder div.on { background: var(--c); }
+.ladder-l { display: flex; gap: 5px; font: 500 9px/1.2 var(--mono); color: var(--muted); }
+.ladder-l span { flex: 1; text-align: center; }
+.signals { border-top: 1px dashed var(--line); padding-top: 10px; }
+.signals > span { font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: block; margin-bottom: 6px; }
+details.ev { border-top: 1px solid var(--line); padding-top: 10px; }
+details.ev summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); }
+details.ev[open] summary { margin-bottom: 10px; }
+.quote { font-size: 13px; border-left: 2px solid var(--c, var(--accent)); padding: 2px 0 2px 10px; margin-bottom: 10px; }
+.quote .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 2px; }
+.ref { font: 500 11px var(--mono); color: var(--accent); }
+.vb { font: 600 10px var(--mono); padding: 2px 6px; border-radius: 6px; }
+.vb.ok { color: var(--ok); background: var(--ok-soft); }
+.vb.near { color: var(--warn); background: var(--warn-soft); }
+.vb.no { color: var(--hot); background: var(--hot-soft); }
+.vb.tag { color: var(--na); background: var(--na-soft); }
+.quote q { font-style: italic; }
+.rlist { display: grid; gap: 2px; }
+.rrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.rrow:last-child { border-bottom: 0; }
+.chip { display: inline-block; font: 700 10px/1 var(--body); letter-spacing: .05em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
+.c-hot { color: var(--hot); background: var(--hot-soft); } .c-warn { color: var(--warn); background: var(--warn-soft); } .c-ok { color: var(--ok); background: var(--ok-soft); } .c-na { color: var(--na); background: var(--na-soft); } .c-acc { color: var(--accent); background: var(--accent-soft); }
 .bns { display: grid; gap: 16px; margin-bottom: 28px; }
-.bn { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 22px 22px 26px; position: relative; overflow: hidden; display: grid; gap: 12px; }
+.bn { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px; display: grid; gap: 16px; position: relative; overflow: hidden; }
 .bn::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--na); }
-.bn.high::before { background: var(--hot); }
-.bn.medium::before { background: var(--warn); }
-.bn.low::before { background: var(--ok); }
-.bn-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; }
-.bn h3 { margin: 0; font: 600 28px/1.15 var(--display); max-width: 30em; }
+.bn.high::before { background: var(--hot); } .bn.medium::before { background: var(--warn); } .bn.low::before { background: var(--ok); }
+.bn-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.bn-head h3 { margin: 4px 0 0; font: 700 26px/1.15 var(--display); letter-spacing: -.025em; max-width: 28em; }
 .bn .num { font: 500 12px var(--mono); color: var(--muted); }
-.bn p { margin: 0; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { display: inline-block; font: 600 11px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.c-hot { color: var(--hot); background: var(--hot-soft); }
-.c-warn { color: var(--warn); background: var(--warn-soft); }
-.c-ok { color: var(--ok); background: var(--ok-soft); }
-.c-na { color: var(--na); background: var(--na-soft); }
-.c-acc { color: var(--accent); background: var(--accent-soft); }
-details.why { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--paper); }
-details.why > summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--accent); }
-details.why[open] > summary { margin-bottom: 12px; }
-.why-grid { display: grid; gap: 14px; }
-.why-grid h4 { margin: 0 0 6px; font: 600 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.ev { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.ev li { font-size: 14px; border-left: 2px solid var(--accent); padding-left: 10px; }
-.ref { font: 500 12px var(--mono); color: var(--accent); }
-.ev q { font-style: italic; }
-ol.reason { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 4px; }
+.formula { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.formula .cond { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--raise); font-size: 13px; }
+.formula .cond b { display: block; font: 600 15px var(--display); }
+.formula .op { font: 600 18px var(--display); color: var(--muted); }
+.formula .res { border-radius: 12px; padding: 8px 12px; font-size: 13px; background: var(--hot-soft); color: var(--hot); }
+.formula .res b { display: block; font: 700 15px var(--display); }
+.bn.medium .formula .res { background: var(--warn-soft); color: var(--warn); }
+.bn.low .formula .res { background: var(--ok-soft); color: var(--ok); }
 .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-.opt { border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 14px; display: grid; gap: 6px; align-content: start; }
+.opt { border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 14px; display: grid; gap: 8px; align-content: start; }
 .opt .code { font: 500 11px var(--mono); color: var(--accent); }
-.opt b { font-size: 15px; }
-.opt dl { margin: 0; display: grid; gap: 4px; }
-.opt dt { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-.opt dd { margin: 0 0 4px; }
-.two { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
-@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
-.card h3.ct { margin: 0 0 12px; font: 600 26px/1.1 var(--display); }
-.rgroup + .rgroup { margin-top: 10px; }
-.rghead { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 0 6px; border-bottom: 1px solid var(--line); margin: 0; }
-.rrow { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 1.4fr) max-content; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-.rrow > * { min-width: 0; }
-.rrow .nm { font-weight: 600; }
-.rrow .cf { color: var(--muted); font-size: 12px; }
-.rrow details summary { white-space: nowrap;  cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px; }
-.rrow details[open] { grid-column: 1 / -1; }
-.longval { font-size: 13px; }
+.opt b { font: 700 16px/1.25 var(--display); letter-spacing: -.01em; }
+.tri { display: grid; gap: 6px; }
+.tri div { display: grid; grid-template-columns: 70px 1fr; gap: 8px; font-size: 13px; }
+.tri span { font: 600 10px/1.8 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.why-grid { display: grid; gap: 14px; }
+.why-grid h5 { margin: 0 0 6px; font: 600 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+ol.reason { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 4px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.toolbar .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.secl { font: 700 24px/1.2 var(--display); letter-spacing: -.02em; margin: 8px 0 14px; }
 ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
-.na-row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.na-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .na-row:last-child { border-bottom: 0; }
-p, li, dd { overflow-wrap: anywhere; }
+.fade-in { animation: fadeUp .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 footer { padding: 48px 0 64px; color: var(--muted); font-size: 14px; }
 footer .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 @media (max-width: 760px) { footer .wrap { grid-template-columns: 1fr; } }
 footer h4 { margin: 0 0 8px; color: var(--ink); font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; }
 footer ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
-pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; max-height: 420px; overflow: auto; color: var(--ink); }
+pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(--raise); border: 1px solid var(--line); border-radius: 10px; padding: 14px; max-height: 420px; overflow: auto; color: var(--ink); }
 
 @media print {
-  .nav, .hero, #how, #lenses, #analyse, footer, .toolbar .btns, details.why > summary { display: none !important; }
-  details.why { display: block; }
-  details.why > *:not(summary) { display: block !important; }
+  .nav, .hero, #how, #lenses, #analyse, footer, .toolbar .btns { display: none !important; }
+  details > *:not(summary) { display: block !important; }
   body { background: #fff; }
   section.block { padding: 0; border: 0; }
-  .bn, .card { break-inside: avoid; }
+  .bn, .card, .lcard { break-inside: avoid; }
 }
 </style>
 </head>
@@ -263,19 +347,24 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
     <div>
       <div class="eyebrow">Designing Work Organisations · Team 2</div>
       <h1>Find where decisions get <em>stuck</em>.</h1>
-      <p class="lede">Structure that fits a calm market can choke in a turbulent one. Upload a company's annual report and the detector reads its structure against five organization-design frameworks, flags likely bottlenecks, and shows the page behind every call.</p>
+      <p class="lede">A structure that fits a calm market can choke in a turbulent one. Upload a company's annual report and the detector reads its structure through five organization-design frameworks, flags likely bottlenecks, and shows the exact page behind every call.</p>
       <div class="cta">
         <a class="btn primary" href="#analyse">Analyse a company</a>
-        <a class="btn" href="#how">How it works</a>
+        <a class="btn" href="#lenses">See the frameworks</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>5</b><span>frameworks</span></div>
+        <div><b>10</b><span>bottleneck patterns</span></div>
+        <div><b>100%</b><span>quotes checked on the page</span></div>
       </div>
     </div>
 
     <div class="explorer" aria-label="Interactive: how structure and environment create bottlenecks">
       <div class="explorer-top">
         <span>Try it: move the sliders</span>
-        <button type="button" class="pause" id="pause" aria-pressed="false">Pause</button>
+        <button type="button" class="pill-btn" id="pause" aria-pressed="false">Pause</button>
       </div>
-      <svg id="org" viewBox="0 0 440 250" role="img" aria-labelledby="orgTitle"><title id="orgTitle">An organization chart that changes with the sliders</title></svg>
+      <svg id="org" class="org-svg" viewBox="0 0 440 240" role="img" aria-label="An organization chart that changes with the sliders"></svg>
       <div class="sliders">
         <div class="slider">
           <label for="sStruct">Structure <span id="sStructV"></span></label>
@@ -293,6 +382,11 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
         <b id="vTitle"></b>
         <p id="vText"></p>
       </div>
+      <div class="readouts">
+        <div><span>Layers</span><b id="rLayers"></b></div>
+        <div><span>Decision path</span><b id="rPath"></b></div>
+        <div><span>Response</span><b id="rResp"></b></div>
+      </div>
     </div>
   </div>
 </header>
@@ -303,15 +397,15 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
       <div class="sec-head">
         <div class="eyebrow">How it works</div>
         <div>
-          <h2>Four steps, every one traceable.</h2>
-          <p>The model never browses the web or uses what it already knows about the company. It works only from the pages you upload, and every rating cites a document and page.</p>
+          <h2>From annual report to diagnosis in four steps.</h2>
+          <p>No web search and no outside knowledge of the company. The model works only from the pages you upload, and every quote it uses is checked word for word against the page it cites.</p>
         </div>
       </div>
-      <div class="steps">
-        <div class="step"><span class="n">01 / Evidence</span><h3>Read the uploads</h3><p>Pulls the governance report, risk section and business overview, and tags each item as fact, company claim, third-party claim or inference.</p></div>
-        <div class="step"><span class="n">02 / Rate</span><h3>Score the structure</h3><p>Rates the environment first, then centralization, formalization, hierarchy, interdependence and linkages using fixed Low, Medium and High rules.</p></div>
-        <div class="step"><span class="n">03 / Diagnose</span><h3>Match the patterns</h3><p>Checks ten bottleneck patterns, such as central decisions in a turbulent market, and sets severity and confidence by rule.</p></div>
-        <div class="step"><span class="n">04 / Recommend</span><h3>Offer options</h3><p>Gives two or three remedies per bottleneck with benefit, risk and trade-off, and says what evidence would settle the choice.</p></div>
+      <div class="pipeline">
+        <div class="pstep"><div class="pnode"><svg viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M8 3h9l5 5v17H8z"/><path d="M17 3v5h5M11 13h8M11 17h8M11 21h5"/></svg></div><span class="n">01</span><h3>Scan</h3><p>Reads every page in your browser and marks the ones that talk about governance, risk, segments and coordination.</p></div>
+        <div class="pstep"><div class="pnode"><svg viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><path d="M17 17l7 7"/><path d="M9 12h6"/></svg></div><span class="n">02</span><h3>Rate</h3><p>Applies five frameworks with fixed Low, Medium and High rules. Environment first, because it decides how much speed matters.</p></div>
+        <div class="pstep"><div class="pnode"><svg viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="5" width="9" height="7" rx="2"/><rect x="16" y="5" width="9" height="7" rx="2"/><path d="M7.5 12v4h13v-4M14 16v4"/><rect x="9" y="20" width="10" height="5" rx="2" stroke="var(--hot)"/></svg></div><span class="n">03</span><h3>Diagnose</h3><p>Matches the ratings against ten bottleneck patterns, then sets severity and confidence by rule.</p></div>
+        <div class="pstep"><div class="pnode"><svg viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M5 14l6 6L23 8"/></svg></div><span class="n">04</span><h3>Verify</h3><p>Checks every quotation against its cited page, then lays out options with benefit, risk and trade-off.</p></div>
       </div>
     </div>
   </section>
@@ -322,15 +416,12 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
         <div class="eyebrow">Five lenses</div>
         <div>
           <h2>The frameworks behind each call.</h2>
-          <p>Drawn from the DWO course. Environmental uncertainty is rated first because it decides how much speed the structure needs.</p>
+          <p>Pick a lens to see what it measures, which words it looks for in the report, and when it raises a flag.</p>
         </div>
       </div>
-      <div class="lenses">
-        <article class="lens"><span class="who">Duncan, 1972</span><h3>Environmental uncertainty</h3><p>Simple or complex, stable or unstable. Sets how fast the organization must respond.</p><div class="asks">Reads: risk factors, MD&amp;A, regulatory change</div></article>
-        <article class="lens"><span class="who">Daft and Uppal</span><h3>Structural dimensions</h3><p>Centralization, formalization, hierarchy, specialization and complexity.</p><div class="asks">Reads: governance report, board committees, reporting lines</div></article>
-        <article class="lens"><span class="who">Burns and Stalker, 1961</span><h3>Mechanistic vs organic</h3><p>Combines the dimensions into one design type and checks it against the environment.</p><div class="asks">Scores: five contrasts, averaged by rule</div></article>
-        <article class="lens"><span class="who">Thompson, 1967</span><h3>Interdependence</h3><p>Pooled, sequential or reciprocal, and the coordination each one needs.</p><div class="asks">Reads: business model, disruptions that cascade</div></article>
-        <article class="lens"><span class="who">Daft; Galbraith</span><h3>Forms and linkages</h3><p>Functional, divisional, matrix or hybrid, and how strongly units are tied together.</p><div class="asks">Reads: segments, leadership titles, integrator roles</div></article>
+      <div class="lensbox">
+        <div class="lens-tabs" role="tablist" id="lensTabs"></div>
+        <div class="lens-panel" role="tabpanel" id="lensPanel"></div>
       </div>
     </div>
   </section>
@@ -341,7 +432,7 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
         <div class="eyebrow">Analyse</div>
         <div>
           <h2>Run a diagnosis.</h2>
-          <p>Required: the annual report with its corporate governance section. News, investor decks and job postings are optional and raise confidence. Files are read in your browser; only the extracted text is sent for analysis.</p>
+          <p>Required: the annual report with its corporate governance section. News, investor decks and job postings are optional and raise confidence. Files are read in your browser; only the selected pages are sent for analysis.</p>
         </div>
       </div>
       <div class="analyse">
@@ -358,12 +449,12 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
             </div>
             <input type="file" id="file" class="sr" multiple accept=".pdf,.docx,.txt,.md,application/pdf,text/plain">
           </div>
-          <details class="paste">
-            <summary>Paste text instead (news article, job posting)</summary>
+          <details class="plain">
+            <summary>Paste text instead (news, job posting)</summary>
             <div class="form">
               <div class="field"><label for="pasteName">Source name</label><input type="text" id="pasteName" placeholder="e.g. Mint, 5 Dec 2025"></div>
               <div class="field"><label for="pasteText">Text</label><textarea id="pasteText"></textarea></div>
-              <button type="button" class="btn" id="addPaste">Add as document</button>
+              <button type="button" class="btn small" id="addPaste">Add as document</button>
             </div>
           </details>
           <div class="field">
@@ -372,24 +463,27 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
             <p class="hint" id="nodocs">No documents yet.</p>
           </div>
           <div class="field">
-            <label for="notes">Context the documents do not state <span class="opt">(optional)</span></label>
+            <label for="notes">Context the documents do not state <span class="optl">(optional)</span></label>
             <textarea id="notes" placeholder="e.g. life-cycle stage, or which business to focus on"></textarea>
           </div>
           <button type="submit" class="btn primary" id="run" disabled>Run diagnosis</button>
+          <div id="perr"></div>
         </form>
 
-        <div class="card progress" id="progressCard">
-          <h3 id="pTitle">Ready when you are</h3>
-          <ul class="plist" id="plist">
-            <li data-k="read"><span class="dot"></span><span>Read the documents in your browser</span><span class="t"></span></li>
-            <li data-k="select"><span class="dot"></span><span>Pick the pages that carry evidence</span><span class="t"></span></li>
-            <li data-k="model"><span class="dot"></span><span>Apply the five frameworks</span><span class="t"></span></li>
-            <li data-k="report"><span class="dot"></span><span>Build the report</span><span class="t"></span></li>
-          </ul>
-          <div id="perr"></div>
-          <p class="note">A run usually takes one to three minutes for a full annual report. Scanned PDFs (pictures of pages) cannot be read; use the text PDF from the company's investor site.</p>
-          <details class="paste">
-            <summary>See the full framework rules the model must follow</summary>
+        <div class="run" id="runPanel" aria-live="polite">
+          <div class="run-head"><h3 id="runTitle">Ready when you are</h3><span id="runTimer"></span></div>
+          <div class="stagebar">
+            <div class="stage" data-k="scan"><div class="bar"><i></i></div><span>Scan pages</span></div>
+            <div class="stage" data-k="pick"><div class="bar"><i></i></div><span>Pick evidence</span></div>
+            <div class="stage" data-k="apply"><div class="bar"><i></i></div><span>Apply frameworks</span></div>
+            <div class="stage" data-k="verify"><div class="bar"><i></i></div><span>Check every quote</span></div>
+          </div>
+          <div class="run-body">
+            <div class="viewer idle" id="viewer"><div>Upload an annual report to watch the detector read it, page by page.</div></div>
+            <div class="buckets" id="buckets"></div>
+          </div>
+          <details class="plain">
+            <summary>See the full rules the model must follow</summary>
             <pre class="rules" id="rulesText"></pre>
           </details>
         </div>
@@ -415,7 +509,7 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
         <li>Burns, T. and Stalker, G. M. (1961), The Management of Innovation</li>
         <li>Duncan, R. B. (1972), environmental uncertainty</li>
         <li>Thompson, J. D. (1967), Organizations in Action</li>
-        <li>Galbraith, J. R. (1973), information processing and lateral linkages</li>
+        <li>Galbraith, J. R. (1973), lateral linkages</li>
         <li>O'Reilly, C. and Tushman, M. (2004), the ambidextrous organization</li>
       </ul>
     </div>
@@ -425,106 +519,142 @@ pre.rules { white-space: pre-wrap; font: 12px/1.6 var(--mono); background: var(-
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 $("rulesText").textContent = window.RULES || "Rules file did not load.";
 
-/* ---------------- Hero explorer ---------------- */
-const NS = "http://www.w3.org/2000/svg";
-const svg = $("org");
-function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
-function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+/* ---------------- Lenses: definitions shared by the explainer, the scan and the report ---------------- */
+const LENSES = [
+  { k: "F5", name: "Environmental uncertainty", short: "Environment", who: "Duncan, 1972", c: "--l5",
+    what: "How complex and how fast-changing the world around the company is. Rated first, because it sets how much speed the structure needs.",
+    flag: "A centralized, mechanistic structure facing high uncertainty.",
+    kw: [["risk", "risk"], ["regulat", "regulation"], ["competit", "competition"], ["demand", "demand"], ["volatil", "volatility"], ["disrupt", "disruption"], ["currency", "currency"], ["fuel", "fuel"], ["inflation", "inflation"], ["geopolit", "geopolitics"], ["technolog", "technology"], ["shortage", "shortage"]] },
+  { k: "F1", name: "Structural dimensions", short: "Dimensions", who: "Daft and Uppal", c: "--l1",
+    what: "Centralization, formalization, hierarchy, specialization and complexity: who decides, how much is written down, how many layers.",
+    flag: "High centralization with a tall hierarchy: decisions pile up at the top.",
+    kw: [["board", "board"], ["committee", "committee"], ["delegat", "delegation"], ["approv", "approval"], ["reports to", "reports to"], ["managing director", "managing director"], ["chief executive", "chief executive"], ["key managerial", "KMP"], ["promoter", "promoter"], ["procedure", "procedure"], ["policy", "policy"], ["compliance", "compliance"]] },
+  { k: "F2", name: "Mechanistic vs organic", short: "Design type", who: "Burns and Stalker, 1961", c: "--l2",
+    what: "Combines the dimensions into one score: machine-like and rule-bound, or loose, team-based and adaptive.",
+    flag: "A mechanistic design in an unstable environment: no slack when conditions shift.",
+    kw: [["centrali", "centralized"], ["decentrali", "decentralized"], ["empower", "empower"], ["standard", "standard"], ["rule", "rules"], ["formal", "formal"], ["flexib", "flexibility"], ["agil", "agile"], ["innovat", "innovation"], ["team", "team"]] },
+  { k: "F3", name: "Interdependence", short: "Interdependence", who: "Thompson, 1967", c: "--l3",
+    what: "How much units depend on each other to get work done: pooled, sequential or reciprocal, and the coordination each needs.",
+    flag: "Reciprocal work held together only by rules and the chain of command.",
+    kw: [["integrat", "integrated"], ["network", "network"], ["schedul", "schedule"], ["coordinat", "coordination"], ["depend", "dependence"], ["supply chain", "supply chain"], ["end-to-end", "end-to-end"], ["shared", "shared"], ["operations control", "ops control"], ["turnaround", "turnaround"]] },
+  { k: "F4", name: "Forms and linkages", short: "Forms & links", who: "Daft; Galbraith", c: "--l4",
+    what: "How people are grouped (functional, divisional, matrix) and how strongly units are tied together across the hierarchy.",
+    flag: "A form used outside its fit conditions, or without the links its weakness needs.",
+    kw: [["segment", "segment"], ["division", "division"], ["business unit", "business unit"], ["functional", "functional"], ["matrix", "matrix"], ["region", "region"], ["subsidiar", "subsidiary"], ["cross-functional", "cross-functional"], ["task force", "task force"], ["liaison", "liaison"], ["joint venture", "joint venture"], ["outsourc", "outsourcing"]] }
+];
+const lensOf = (k) => LENSES.find(l => l.k === k);
 
-function drawOrg(o, u) {
-  while (svg.lastChild && svg.lastChild.nodeName !== "title") svg.removeChild(svg.lastChild);
-  const W = 440, H = 250;
-  const levels = Math.round(4 - 2 * o / 100) + 1; // 5 levels mechanistic, 3 organic
-  const accent = cssVar("--accent"), hot = cssVar("--hot"), warn = cssVar("--warn"), line = cssVar("--line"), muted = cssVar("--muted");
+/* ---------------- Org chart drawing (hero and report) ---------------- */
+const NS = "http://www.w3.org/2000/svg";
+function el(svg, tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; }
+function drawOrg(svg, o, u, opts) {
+  opts = opts || {};
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const W = 440, H = 240;
+  const levels = opts.levels || (Math.round(4 - 2 * o / 100) + 1);
+  const accent = css("--accent"), hot = css("--hot"), warn = css("--warn"), surf = css("--surface"), muted = css("--muted");
   const gap = u - o;
   const state = gap > 25 ? "hot" : gap < -25 ? "warn" : "ok";
   const rows = [];
   for (let l = 0; l < levels; l++) {
     const count = l === 0 ? 1 : Math.min(Math.round(Math.pow(2.2 + o / 50, l)), 9);
-    const y = 34 + l * ((H - 64) / Math.max(1, levels - 1));
-    const xs = [];
-    for (let i = 0; i < count; i++) xs.push(W / 2 + (i - (count - 1) / 2) * Math.min(46, (W - 60) / Math.max(1, count - 1 || 1)));
+    const y = 32 + l * ((H - 62) / Math.max(1, levels - 1));
+    const xs = []; for (let i = 0; i < count; i++) xs.push(W / 2 + (i - (count - 1) / 2) * Math.min(46, (W - 60) / Math.max(1, count - 1 || 1)));
     rows.push({ y, xs });
   }
-  // vertical links
-  for (let l = 1; l < rows.length; l++) {
-    rows[l].xs.forEach((x, i) => {
-      const parentIdx = Math.min(rows[l - 1].xs.length - 1, Math.floor(i * rows[l - 1].xs.length / rows[l].xs.length));
-      el("line", { x1: rows[l - 1].xs[parentIdx], y1: rows[l - 1].y, x2: x, y2: rows[l].y, stroke: accent, "stroke-opacity": 0.55 - o / 400, "stroke-width": 1.4 });
-    });
-  }
-  // horizontal links grow with organic-ness
-  const hOpacity = Math.max(0, (o - 25) / 75);
-  if (hOpacity > 0) {
-    for (let l = 1; l < rows.length; l++) {
-      const xs = rows[l].xs;
-      for (let i = 0; i < xs.length - 1; i++) {
-        el("path", { d: `M${xs[i]} ${rows[l].y} Q ${(xs[i] + xs[i + 1]) / 2} ${rows[l].y + 16} ${xs[i + 1]} ${rows[l].y}`, fill: "none", stroke: state === "warn" ? warn : accent, "stroke-opacity": hOpacity * 0.8, "stroke-width": state === "warn" ? 2 : 1.2, "stroke-dasharray": state === "warn" ? "0" : "3 3" });
-      }
-    }
-  }
-  // nodes
-  rows.forEach((r, l) => r.xs.forEach(x => {
-    const top = l === 0;
-    const r0 = top ? 9 + Math.max(0, gap) / 10 : 6;
-    el("circle", { cx: x, cy: r.y, r: r0, fill: top ? (state === "hot" ? hot : accent) : cssVar("--surface"), stroke: top && state === "hot" ? hot : accent, "stroke-width": 2 });
-  }));
-  // queue at the top when rigid under pressure
+  for (let l = 1; l < rows.length; l++) rows[l].xs.forEach((x, i) => {
+    const p = Math.min(rows[l - 1].xs.length - 1, Math.floor(i * rows[l - 1].xs.length / rows[l].xs.length));
+    el(svg, "line", { x1: rows[l - 1].xs[p], y1: rows[l - 1].y, x2: x, y2: rows[l].y, stroke: accent, "stroke-opacity": 0.55 - o / 400, "stroke-width": 1.4 });
+  });
+  const h = opts.links != null ? opts.links : Math.max(0, (o - 25) / 75);
+  if (h > 0) for (let l = 1; l < rows.length; l++) { const xs = rows[l].xs; for (let i = 0; i < xs.length - 1; i++) el(svg, "path", { d: `M${xs[i]} ${rows[l].y} Q ${(xs[i] + xs[i + 1]) / 2} ${rows[l].y + 16} ${xs[i + 1]} ${rows[l].y}`, fill: "none", stroke: state === "warn" ? warn : accent, "stroke-opacity": h * 0.8, "stroke-width": state === "warn" ? 2 : 1.2, "stroke-dasharray": state === "warn" ? "0" : "3 3" }); }
+  rows.forEach((r, l) => r.xs.forEach(x => { const top = l === 0; el(svg, "circle", { cx: x, cy: r.y, r: top ? 9 + Math.max(0, gap) / 10 : 6, fill: top ? (state === "hot" ? hot : accent) : surf, stroke: top && state === "hot" ? hot : accent, "stroke-width": 2 }); }));
   const q = Math.max(0, Math.round(gap / 9));
-  for (let i = 0; i < q; i++) {
-    el("rect", { x: W / 2 + 20 + (i % 6) * 11, y: rows[0].y - 10 + Math.floor(i / 6) * 11, width: 8, height: 8, rx: 2, fill: hot, class: "queue", style: `animation-delay:${i * 0.12}s` });
-  }
-  if (q) el("text", { x: W / 2 + 20, y: rows[0].y + 22 + Math.floor((q - 1) / 6) * 11, fill: hot, "font-size": 11, "font-family": "JetBrains Mono, monospace" }).textContent = `${q} decision${q === 1 ? "" : "s"} waiting`;
-  el("text", { x: 12, y: H - 10, fill: muted, "font-size": 11, "font-family": "JetBrains Mono, monospace" }).textContent = `${levels} levels`;
-  return state;
+  for (let i = 0; i < q; i++) el(svg, "rect", { x: W / 2 + 20 + (i % 6) * 11, y: rows[0].y - 10 + Math.floor(i / 6) * 11, width: 8, height: 8, rx: 2, fill: hot, class: "queue", style: `animation-delay:${i * .12}s` });
+  if (q) el(svg, "text", { x: W / 2 + 20, y: rows[0].y + 22 + Math.floor((q - 1) / 6) * 11, fill: hot, "font-size": 11, "font-family": "JetBrains Mono, monospace" }).textContent = `${q} decision${q === 1 ? "" : "s"} waiting`;
+  el(svg, "text", { x: 12, y: H - 10, fill: muted, "font-size": 11, "font-family": "JetBrains Mono, monospace" }).textContent = opts.caption || `${levels} levels`;
+  return { state, levels, q };
 }
 
 const VERDICTS = {
-  hot: { tag: "Misfit · patterns P1, P3", title: "Rigid under pressure", text: "A tall, centralized structure is facing a fast-changing environment. Decisions queue at the top while the market moves. Duncan's grid calls for decentralized, organic design here." },
-  ok: { tag: "Fit", title: "Structure matches the environment", text: "The design suits the level of uncertainty: rules and hierarchy where things are predictable, teams and lateral links where they are not." },
-  warn: { tag: "Misfit · pattern P10", title: "Loose in a calm world", text: "An organic, heavily linked structure in a stable environment spends time coordinating work that rules could handle. Efficiency leaks away." }
+  hot: { tag: "Misfit · patterns P1, P3", title: "Rigid under pressure", text: "A tall, centralized structure facing a fast-changing market. Decisions queue at the top while conditions move." },
+  ok: { tag: "Fit", title: "Structure matches the environment", text: "Rules and hierarchy where things are predictable, teams and lateral links where they are not." },
+  warn: { tag: "Misfit · pattern P10", title: "Loose in a calm world", text: "A heavily linked, organic structure in a stable market spends time coordinating work that rules could handle." }
 };
 function updateExplorer() {
   const o = +$("sStruct").value, u = +$("sEnv").value;
   $("sStructV").textContent = o < 35 ? "mechanistic" : o > 65 ? "organic" : "mixed";
   $("sEnvV").textContent = u < 35 ? "low uncertainty" : u > 65 ? "high uncertainty" : "moderate";
-  const s = drawOrg(o, u);
-  const v = VERDICTS[s];
-  $("verdict").className = "verdict v-" + s;
+  const r = drawOrg($("org"), o, u);
+  const v = VERDICTS[r.state];
+  $("verdict").className = "verdict v-" + r.state;
   $("vTag").textContent = v.tag; $("vTitle").textContent = v.title; $("vText").textContent = v.text;
+  $("rLayers").textContent = `${r.levels} levels`;
+  $("rPath").textContent = `${r.levels - 1} hops to the top`;
+  $("rResp").textContent = r.state === "hot" ? "Too slow" : r.state === "warn" ? "Over-coordinated" : "Matched";
 }
-let auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
-function tick(now) {
-  if (auto) {
-    const t = (now - t0) / 1000;
-    $("sEnv").value = Math.round(50 + 42 * Math.sin(t * 0.55));
-    $("sStruct").value = Math.round(45 + 30 * Math.sin(t * 0.23 + 1.2));
-    updateExplorer();
-  }
-  requestAnimationFrame(tick);
-}
+let auto = !reduceMotion, t0 = performance.now();
+function tick(now) { if (auto) { const t = (now - t0) / 1000; $("sEnv").value = Math.round(50 + 42 * Math.sin(t * .55)); $("sStruct").value = Math.round(45 + 30 * Math.sin(t * .23 + 1.2)); updateExplorer(); } requestAnimationFrame(tick); }
 function stopAuto() { auto = false; $("pause").textContent = "Play"; $("pause").setAttribute("aria-pressed", "true"); }
-$("pause").addEventListener("click", () => {
-  if (auto) stopAuto(); else { auto = true; t0 = performance.now(); $("pause").textContent = "Pause"; $("pause").setAttribute("aria-pressed", "false"); }
-});
+$("pause").addEventListener("click", () => { if (auto) stopAuto(); else { auto = true; t0 = performance.now(); $("pause").textContent = "Pause"; $("pause").setAttribute("aria-pressed", "false"); } });
 ["sStruct", "sEnv"].forEach(id => $(id).addEventListener("input", () => { stopAuto(); updateExplorer(); }));
 if (!auto) $("pause").textContent = "Play";
-updateExplorer();
-requestAnimationFrame(tick);
+updateExplorer(); requestAnimationFrame(tick);
+
+/* ---------------- Lens explainer diagrams ---------------- */
+function vizSVG(k) {
+  const c = `var(${lensOf(k).c})`, ink = "var(--ink)", mut = "var(--muted)", line = "var(--line)", surf = "var(--surface)";
+  const T = (x, y, s, o) => `<text x="${x}" y="${y}" font-size="${(o && o.size) || 12}" fill="${(o && o.fill) || ink}" font-family="Manrope, sans-serif" text-anchor="${(o && o.a) || "middle"}" font-weight="${(o && o.w) || 600}">${s}</text>`;
+  if (k === "F5") {
+    const cell = (x, y, t1, t2, hl) => `<rect x="${x}" y="${y}" width="150" height="100" rx="12" fill="${hl ? c : surf}" fill-opacity="${hl ? .18 : 1}" stroke="${hl ? c : line}" stroke-width="${hl ? 2 : 1}"/>${T(x + 75, y + 44, t1, { size: 13 })}${T(x + 75, y + 64, t2, { size: 11, fill: mut, w: 500 })}`;
+    return `<svg viewBox="0 0 360 260">${cell(40, 10, "Low", "simple + stable")}${cell(200, 10, "Low-moderate", "complex + stable")}${cell(40, 120, "High-moderate", "simple + unstable")}${cell(200, 120, "High", "complex + unstable", true)}
+      ${T(195, 245, "Complexity →", { size: 11, fill: mut, w: 500 })}<text x="18" y="130" font-size="11" fill="var(--muted)" font-family="Manrope" transform="rotate(-90 18 130)" text-anchor="middle">Change →</text></svg>`;
+  }
+  if (k === "F1") {
+    const rows = [["Centralization", 3], ["Formalization", 3], ["Hierarchy", 2], ["Specialization", 2], ["Complexity", 3]];
+    return `<svg viewBox="0 0 360 230">${rows.map((r, i) => { const y = 20 + i * 42; return `${T(10, y + 14, r[0], { a: "start", size: 13 })}${[0, 1, 2].map(j => `<rect x="${150 + j * 66}" y="${y}" width="60" height="18" rx="5" fill="${j < r[1] ? c : "var(--na-soft)"}"><animate attributeName="opacity" from="0" to="1" dur=".5s" begin="${(i * 3 + j) * .08}s" fill="freeze"/></rect>`).join("")}`; }).join("")}
+      ${T(180, 225, "Low", { size: 10, fill: mut, w: 500 })}${T(246, 225, "Medium", { size: 10, fill: mut, w: 500 })}${T(312, 225, "High", { size: 10, fill: mut, w: 500 })}</svg>`;
+  }
+  if (k === "F2") {
+    const pairs = [["Centralized", "Decentralized"], ["Rigid tasks", "Empowered roles"], ["Many rules", "Few rules"], ["Vertical talk", "Horizontal talk"], ["Strict hierarchy", "Teamwork"]];
+    return `<svg viewBox="0 0 360 240">${pairs.map((p, i) => { const y = 24 + i * 40; return `${T(80, y + 5, p[0], { size: 12 })}${T(280, y + 5, p[1], { size: 12 })}<line x1="150" y1="${y}" x2="210" y2="${y}" stroke="${line}" stroke-width="2"/><circle cx="180" cy="${y}" r="6" fill="${c}"><animate attributeName="cx" values="156;204;156" dur="${4 + i * .6}s" repeatCount="indefinite"/></circle>`; }).join("")}
+      ${T(80, 228, "Mechanistic", { size: 11, fill: mut, w: 500 })}${T(280, 228, "Organic", { size: 11, fill: mut, w: 500 })}</svg>`;
+  }
+  if (k === "F3") {
+    const box = (x, y, l) => `<rect x="${x - 22}" y="${y - 14}" width="44" height="28" rx="8" fill="${surf}" stroke="${c}" stroke-width="1.5"/>${T(x, y + 4, l, { size: 11 })}`;
+    return `<svg viewBox="0 0 360 250">
+      ${T(10, 20, "Pooled", { a: "start", size: 12, fill: mut })}<rect x="150" y="34" width="60" height="20" rx="6" fill="${c}" fill-opacity=".2"/>${T(180, 48, "pool", { size: 10, fill: mut })}${box(70, 44, "A")}${box(290, 44, "B")}<line class="flow" x1="92" y1="44" x2="150" y2="44" stroke="${c}" stroke-width="2"/><line class="flow" x1="268" y1="44" x2="210" y2="44" stroke="${c}" stroke-width="2"/>
+      ${T(10, 98, "Sequential", { a: "start", size: 12, fill: mut })}${box(70, 124, "A")}${box(180, 124, "B")}${box(290, 124, "C")}<line class="flow" x1="92" y1="124" x2="158" y2="124" stroke="${c}" stroke-width="2"/><line class="flow" x1="202" y1="124" x2="268" y2="124" stroke="${c}" stroke-width="2"/>
+      ${T(10, 178, "Reciprocal", { a: "start", size: 12, fill: mut })}${box(70, 214, "A")}${box(180, 196, "B")}${box(290, 214, "C")}
+      <path class="flow" d="M92 208 Q130 190 158 196" stroke="${c}" stroke-width="2" fill="none"/><path class="flow" d="M158 204 Q125 222 92 218" stroke="${c}" stroke-width="2" fill="none"/>
+      <path class="flow" d="M202 196 Q240 190 268 208" stroke="${c}" stroke-width="2" fill="none"/><path class="flow" d="M268 218 Q232 222 202 204" stroke="${c}" stroke-width="2" fill="none"/></svg>`;
+  }
+  const steps = ["Info systems", "Liaison", "Task force", "Integrator", "X-func team", "Relational"];
+  return `<svg viewBox="0 0 360 240">${steps.map((s, i) => { const h = 30 + i * 28, x = 14 + i * 57; return `<rect x="${x}" y="${200 - h}" width="48" height="${h}" rx="6" fill="${c}" fill-opacity="${.25 + i * .13}"><animate attributeName="height" from="0" to="${h}" dur=".6s" begin="${i * .1}s" fill="freeze"/><animate attributeName="y" from="200" to="${200 - h}" dur=".6s" begin="${i * .1}s" fill="freeze"/></rect>${T(x + 24, 218, String(i + 1), { size: 11 })}${T(x + 24, 234, s, { size: 8.5, fill: mut, w: 500 })}`; }).join("")}
+    ${T(14, 18, "weak", { a: "start", size: 11, fill: mut, w: 500 })}${T(346, 18, "strong", { a: "end", size: 11, fill: mut, w: 500 })}</svg>`;
+}
+function renderLens(k) {
+  const L = lensOf(k);
+  document.querySelectorAll(".lens-tab").forEach(b => b.setAttribute("aria-selected", b.dataset.k === k ? "true" : "false"));
+  $("lensPanel").innerHTML = `<div><span class="eyebrow" style="color:var(${L.c})">${esc(L.k)} · ${esc(L.who)}</span><h3>${esc(L.name)}</h3><p>${esc(L.what)}</p>
+    <div style="font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Words it looks for</div>
+    <div class="chips">${L.kw.map(w => `<span class="kchip">${esc(w[1])}</span>`).join("")}</div>
+    <div class="flag"><b>Flags a bottleneck when:</b> ${esc(L.flag)}</div></div>
+    <div class="lens-viz">${vizSVG(k)}</div>`;
+}
+$("lensTabs").innerHTML = LENSES.map(L => `<button type="button" role="tab" class="lens-tab" data-k="${L.k}" aria-selected="false"><span class="dot" style="background:var(${L.c})"></span><b>${esc(L.name)}</b><small>${esc(L.who)}</small></button>`).join("");
+$("lensTabs").addEventListener("click", e => { const b = e.target.closest(".lens-tab"); if (b) renderLens(b.dataset.k); });
+renderLens("F5");
 
 /* ---------------- Documents ---------------- */
 const state = { docs: [], running: false, result: null };
-if (window.pdfjsLib) {
-  try {
-    const src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    pdfjsLib.GlobalWorkerOptions.workerSrc = src;
-  } catch (e) { /* main-thread fallback */ }
-}
+if (window.pdfjsLib) { try { pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; } catch (e) {} }
 function nextId() { return "D" + (state.docs.length ? Math.max(...state.docs.map(d => +d.id.slice(1))) + 1 : 1); }
 function chunk(text, size) { const out = []; const c = text.replace(/\r/g, ""); for (let i = 0; i < c.length; i += size) out.push(c.slice(i, i + size)); return out.length ? out : [""]; }
-
 async function readPdf(file) {
   if (!window.pdfjsLib) throw new Error("The PDF reader did not load. Check your connection and reload the page.");
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
@@ -533,7 +663,7 @@ async function readPdf(file) {
     const tc = await (await pdf.getPage(p)).getTextContent();
     let s = ""; for (const it of tc.items) { s += it.str; s += it.hasEOL ? "\n" : " "; }
     pages.push({ loc: "p." + p, text: s.replace(/[ \t]+/g, " ").trim() });
-    if (p % 25 === 0) setStep("read", "active", `${file.name}: page ${p} of ${pdf.numPages}`);
+    if (p % 20 === 0) setTitle(`Reading ${file.name}: page ${p} of ${pdf.numPages}`);
   }
   return pages;
 }
@@ -553,13 +683,13 @@ function renderDocs() {
   $("docs").innerHTML = state.docs.map(d => `<li><div><span class="id">${d.id}</span>${esc(d.name)}<span class="meta">${d.pages.length} ${d.pages[0].loc.startsWith("p.") ? "pages" : "sections"} · ${Math.round(d.chars / 1000)}k characters</span></div><button type="button" data-rm="${d.id}" aria-label="Remove ${esc(d.name)}">Remove</button></li>`).join("");
   $("nodocs").hidden = state.docs.length > 0;
   updateRun();
+  if (!state.running) idleRun();
 }
 function updateRun() { $("run").disabled = state.running || !state.docs.length || !$("company").value.trim(); }
 async function handleFiles(list) {
   clearErr();
-  setStep("read", "active");
-  for (const f of list) { try { await addFile(f); renderDocs(); } catch (e) { showErr(e.message || String(e)); } }
-  setStep("read", state.docs.length ? "done" : "", state.docs.length ? `${state.docs.length} file(s)` : "");
+  for (const f of list) { try { setTitle("Reading " + f.name); await addFile(f); renderDocs(); } catch (e) { showErr(e.message || String(e)); } }
+  if (!state.running) idleRun();
 }
 $("docs").addEventListener("click", e => { const id = e.target.getAttribute && e.target.getAttribute("data-rm"); if (id) { state.docs = state.docs.filter(d => d.id !== id); renderDocs(); } });
 const drop = $("drop");
@@ -576,151 +706,320 @@ $("addPaste").addEventListener("click", () => {
   state.docs.push({ id: nextId(), name: $("pasteName").value.trim() || "Pasted text", pages: chunk(t, 3000).map((x, i) => ({ loc: "sec." + (i + 1), text: x })), chars: t.length });
   $("pasteText").value = ""; $("pasteName").value = ""; renderDocs();
 });
-
-/* ---------------- Progress UI ---------------- */
-function setStep(k, cls, t) { const li = document.querySelector(`#plist li[data-k="${k}"]`); if (!li) return; li.className = cls || ""; li.querySelector(".t").textContent = t || ""; }
-function resetSteps() { ["read", "select", "model", "report"].forEach(k => setStep(k, k === "read" && state.docs.length ? "done" : "", k === "read" && state.docs.length ? `${state.docs.length} file(s)` : "")); }
 function showErr(m) { $("perr").innerHTML = `<div class="error" role="alert">${esc(m)}</div>`; }
 function clearErr() { $("perr").innerHTML = ""; }
+function setTitle(t) { $("runTitle").textContent = t; }
 
-/* ---------------- Evidence selection ---------------- */
-const KEYWORDS = ["board", "committee", "delegat", "approv", "reports to", "reporting", "managing director", "chief executive", "ceo", "key managerial", "kmp", "promoter", "founder", "centrali", "decentrali", "hierarch", "layer", "span", "sop", "standard operating", "procedure", "policy", "compliance", "manual", "authority", "senior management", "segment", "division", "business unit", "vertical", "functional", "matrix", "region", "integrat", "cross-functional", "coordinat", "network", "hub", "outsourc", "program", "restructur", "reorgani", "organisation structure", "organization structure", "risk", "regulat", "competition", "volatil", "uncertain", "disrupt", "crisis", "demand", "guidance", "shortage", "outlook", "operations control", "chief operating", "head of", "president", "subsidiar"];
+/* ---------------- Keyword scan ---------------- */
+function countIn(t, stem) { let n = 0, i = 0; while ((i = t.indexOf(stem, i)) !== -1) { n++; i += stem.length; } return n; }
+function scanPage(p) {
+  const t = p.text.toLowerCase(); const hits = {};
+  for (const L of LENSES) { let n = 0; const words = []; for (const [stem, label] of L.kw) { const c = countIn(t, stem); if (c) { n += c; words.push(label); } } hits[L.k] = { n, words }; }
+  return hits;
+}
+function scanAll() {
+  const totals = {}; LENSES.forEach(L => totals[L.k] = { pages: 0, words: {} });
+  for (const d of state.docs) for (const p of d.pages) {
+    const t = p.text.toLowerCase();
+    p._hits = {};
+    for (const L of LENSES) {
+      let distinct = 0;
+      for (const [stem, label] of L.kw) { const c = countIn(t, stem); if (c) { distinct++; totals[L.k].words[label] = (totals[L.k].words[label] || 0) + c; } }
+      p._hits[L.k] = distinct;
+      if (distinct >= 2) totals[L.k].pages++;
+    }
+  }
+  return totals;
+}
 function buildExcerpts(budget) {
   const chosen = []; let used = 0; const CAP = 4000; const seen = new Set();
-  const add = (d, p) => { const t = p.text.slice(0, CAP); if (used + t.length > budget) return false; chosen.push(`[${d.id} ${p.loc}] ${t}`); used += t.length; seen.add(d.id + p.loc); return true; };
+  const add = (d, p) => { const t = p.text.slice(0, CAP); if (used + t.length > budget) return false; chosen.push({ d, p, s: `[${d.id} ${p.loc}] ${t}` }); used += t.length; seen.add(d.id + p.loc); return true; };
   for (const d of state.docs) if (d.chars <= 15000) d.pages.forEach(p => add(d, p));
   for (const d of state.docs) if (d.chars > 15000) d.pages.slice(0, 3).forEach(p => add(d, p));
   const ranked = [];
   for (const d of state.docs) for (const p of d.pages) {
     if (seen.has(d.id + p.loc) || p.text.length < 80) continue;
-    const t = p.text.toLowerCase(); let s = 0; for (const k of KEYWORDS) if (t.includes(k)) s++;
+    const s = LENSES.reduce((a, L) => a + ((p._hits && p._hits[L.k]) || 0), 0);
     if (s >= 2) ranked.push({ d, p, s });
   }
   ranked.sort((a, b) => b.s - a.s);
   for (const r of ranked) add(r.d, r.p);
-  return { text: chosen.join("\n\n"), count: chosen.length, used };
+  return { items: chosen, text: chosen.map(c => c.s).join("\n\n"), used };
+}
+
+/* ---------------- Run panel ---------------- */
+const BUCKETS = [{ id: "env", name: "Environment", ks: ["F5"], c: "--l5" }, { id: "str", name: "Structure", ks: ["F1", "F2"], c: "--l1" }, { id: "crd", name: "Coordination", ks: ["F3", "F4"], c: "--l3" }];
+function idleRun() {
+  setStage(null);
+  $("runTimer").textContent = "";
+  const n = state.docs.reduce((a, d) => a + d.pages.length, 0);
+  setTitle(n ? `${n} pages loaded` : "Ready when you are");
+  $("viewer").className = "viewer idle";
+  $("viewer").innerHTML = `<div>${n ? "Press Run diagnosis to watch the detector read the report, page by page." : "Upload an annual report to watch the detector read it, page by page."}</div>`;
+  renderBuckets(null);
+}
+function renderBuckets(data, active) {
+  $("buckets").innerHTML = BUCKETS.map(B => {
+    const pages = data ? data[B.id].pages : 0;
+    const words = data ? Object.entries(data[B.id].words).sort((a, b) => b[1] - a[1]).slice(0, 4) : [];
+    return `<div class="bucket ${active === B.id ? "on" : ""}" style="--c:var(${B.c})"><div class="top"><b>${B.name}</b><span class="cnt">${pages}</span></div><small>${data ? "pages with signals" : B.ks.map(k => lensOf(k).short).join(" · ")}</small>${words.length ? `<div class="chips">${words.map(w => `<span class="kchip">${esc(w[0])}<i>${w[1]}</i></span>`).join("")}</div>` : ""}</div>`;
+  }).join("");
+}
+function setStage(k) {
+  const order = ["scan", "pick", "apply", "verify"]; const idx = k ? order.indexOf(k) : -1;
+  document.querySelectorAll(".stage").forEach(s => { const i = order.indexOf(s.dataset.k); s.className = "stage" + (idx < 0 ? "" : i < idx ? " done" : i === idx ? " active" : ""); });
+}
+function doneAll() { document.querySelectorAll(".stage").forEach(s => s.className = "stage done"); }
+function highlight(text, lensKeys) {
+  let html = esc(text);
+  for (const k of lensKeys) { const L = lensOf(k); for (const [stem] of L.kw) { const re = new RegExp("(" + stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[a-z]*)", "gi"); html = html.replace(re, `<mark style="--mk:var(${L.c})">$1</mark>`); } }
+  return html;
+}
+function showPage(d, p, lensKeys) {
+  const t = p.text; const low = t.toLowerCase();
+  let first = -1; for (const k of lensKeys) for (const [stem] of lensOf(k).kw) { const i = low.indexOf(stem); if (i >= 0 && (first < 0 || i < first)) first = i; }
+  const start = Math.max(0, (first < 0 ? 0 : first) - 160);
+  const snip = (start ? "… " : "") + t.slice(start, start + 900);
+  $("viewer").className = "viewer";
+  $("viewer").innerHTML = `<header><span>${esc(d.name.replace(/\.[a-z]+$/i, "").slice(0, 34))}</span><span>${esc(p.loc.replace("p.", "Page ").replace("sec.", "Section "))}</span></header><div class="txt">${highlight(snip, lensKeys)}</div><div class="scan"></div>`;
+}
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function animateScan() {
+  const all = []; for (const d of state.docs) for (const p of d.pages) all.push({ d, p });
+  const totals = scanAll();
+  const live = {}; BUCKETS.forEach(B => live[B.id] = { pages: 0, words: {} });
+  const steps = Math.min(all.length, 36); const stride = Math.max(1, Math.floor(all.length / steps));
+  for (let s = 0; s < all.length; s += stride) {
+    const { d, p } = all[s];
+    let best = null, bestN = 0;
+    for (const B of BUCKETS) { const n = B.ks.reduce((a, k) => a + (p._hits[k] || 0), 0); if (n > bestN) { bestN = n; best = B; } }
+    // update counters proportionally to progress
+    const frac = Math.min(1, (s + stride) / all.length);
+    for (const B of BUCKETS) {
+      live[B.id].pages = Math.round(B.ks.reduce((a, k) => Math.max(a, totals[k].pages), 0) * frac);
+      const w = {}; for (const k of B.ks) for (const [lab, c] of Object.entries(totals[k].words)) w[lab] = Math.round((w[lab] || 0) + c * frac);
+      live[B.id].words = w;
+    }
+    if (best && bestN >= 2) showPage(d, p, best.ks);
+    renderBuckets(live, best && best.id);
+    setTitle(`Scanning page ${Math.min(all.length, s + 1)} of ${all.length}`);
+    await sleep(reduceMotion ? 0 : 110);
+  }
+  const final = {}; for (const B of BUCKETS) { const w = {}; let pages = 0; for (const k of B.ks) { pages = Math.max(pages, totals[k].pages); for (const [lab, c] of Object.entries(totals[k].words)) w[lab] = (w[lab] || 0) + c; } final[B.id] = { pages, words: w }; }
+  renderBuckets(final);
+  state.totals = totals; state.final = final;
+}
+
+/* ---------------- Quote verification ---------------- */
+const norm = (s) => String(s || "").toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9%₹$.]+/g, " ").replace(/\s+/g, " ").trim();
+function findPage(ref) {
+  const m = String(ref || "").match(/(D\d+)\s*(p\.|sec\.)?\s*(\d+)/i); if (!m) return null;
+  const d = state.docs.find(x => x.id.toLowerCase() === m[1].toLowerCase()); if (!d) return null;
+  const idx = d.pages.findIndex(p => p.loc === (m[2] || (d.pages[0].loc.startsWith("p.") ? "p." : "sec.")).toLowerCase() + m[3]);
+  return idx < 0 ? null : { d, idx };
+}
+function verifyQuote(ev) {
+  const q = norm(ev.quote); if (!q || q.length < 8) return "tag";
+  const hit = findPage(ev.ref); if (!hit) return "no";
+  const pages = hit.d.pages;
+  if (norm(pages[hit.idx].text).includes(q)) return "ok";
+  for (const j of [hit.idx - 1, hit.idx + 1]) if (pages[j] && norm(pages[j].text).includes(q)) return "near";
+  const words = q.split(" "); if (words.length < 5) return "no";
+  const page = norm(pages[hit.idx].text); let found = 0, total = 0;
+  for (let i = 0; i + 4 <= words.length; i++) { total++; if (page.includes(words.slice(i, i + 4).join(" "))) found++; }
+  return total && found / total >= .7 ? "near" : "no";
+}
+function verifyAll(data) {
+  let ok = 0, total = 0;
+  const visit = (ev) => { (ev || []).forEach(e => { const v = verifyQuote(e); e._v = v; if (v !== "tag") { total++; if (v === "ok" || v === "near") ok++; } }); };
+  (data.ratings || []).forEach(r => visit(r.evidence));
+  (data.bottlenecks || []).forEach(b => visit(b.evidence));
+  return { ok, total };
+}
+async function animateVerify(v) {
+  $("viewer").className = "viewer idle";
+  const R = 62, C = 2 * Math.PI * R;
+  $("viewer").innerHTML = `<div style="display:grid;place-items:center;gap:10px"><svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="#ddd8cc" stroke-width="8"/><circle id="ringArc" cx="75" cy="75" r="${R}" fill="none" stroke="#23845a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 75 75)"/><text id="ringNum" x="75" y="82" text-anchor="middle" font-size="30" font-weight="700" font-family="Bricolage Grotesque, sans-serif" fill="#2a2a2a">0</text></svg><div>quotations found word for word on the page they cite</div><div style="font-size:13px">${v.total - v.ok} could not be matched and are marked in the report</div></div>`;
+  const steps = 24;
+  for (let i = 1; i <= steps; i++) {
+    const n = Math.round(v.ok * i / steps);
+    $("ringNum").textContent = `${n}/${v.total}`;
+    $("ringArc").setAttribute("stroke-dashoffset", C * (1 - (v.total ? n / v.total : 0)));
+    await sleep(reduceMotion ? 0 : 40);
+  }
 }
 
 /* ---------------- Run ---------------- */
+let cycleTimer = null;
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const company = $("company").value.trim();
   if (!company || !state.docs.length || state.running) return;
-  state.running = true; updateRun(); clearErr(); resetSteps();
-  $("pTitle").textContent = "Working on " + company;
-  setStep("select", "active");
-  const ex = buildExcerpts(320000);
-  setStep("select", "done", `${ex.count} pages`);
-  setStep("model", "active");
+  state.running = true; updateRun(); clearErr();
+  $("runPanel").scrollIntoView({ block: "nearest" });
   const start = Date.now();
-  const timer = setInterval(() => setStep("model", "active", `${Math.round((Date.now() - start) / 1000)}s`), 1000);
+  const timer = setInterval(() => { $("runTimer").textContent = `${Math.round((Date.now() - start) / 1000)}s`; }, 1000);
   try {
+    setStage("scan");
+    await animateScan();
+    setStage("pick");
+    const ex = buildExcerpts(320000);
+    setTitle(`Picked ${ex.items.length} pages of evidence`);
+    await sleep(600);
+    setStage("apply");
+    setTitle("Applying the five frameworks");
+    let ci = 0; const cyc = ex.items.filter(x => x.p.text.length > 200);
+    const showNext = () => { if (!cyc.length) return; const it = cyc[ci++ % cyc.length]; let best = BUCKETS[0], bn = -1; for (const B of BUCKETS) { const n = B.ks.reduce((a, k) => a + ((it.p._hits || {})[k] || 0), 0); if (n > bn) { bn = n; best = B; } } showPage(it.d, it.p, best.ks); renderBuckets(state.final, best.id); };
+    showNext(); cycleTimer = setInterval(showNext, 2400);
     const index = state.docs.map(d => `${d.id}: ${d.name} (${d.pages.length} ${d.pages[0].loc.startsWith("p.") ? "pages" : "sections"})`).join("\n");
     const r = await fetch("/api/diagnose", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ company, notes: $("notes").value.trim(), index, excerpts: ex.text }) });
     const data = await r.json().catch(() => ({ error: r.status === 504 ? "The analysis took longer than the server allows. Try again, or remove optional documents." : `The server returned status ${r.status}.` }));
-    clearInterval(timer);
+    clearInterval(cycleTimer);
     if (!r.ok || !data.result) throw new Error(data.error || "Something went wrong. Try again.");
-    setStep("model", "done", `${Math.round((Date.now() - start) / 1000)}s`);
-    setStep("report", "active");
-    state.result = { company, data: data.result, model: data.model, at: new Date() };
+    setStage("verify");
+    setTitle("Checking every quote against its page");
+    const v = verifyAll(data.result);
+    await animateVerify(v);
+    doneAll();
+    setTitle("Report ready");
+    state.result = { company, data: data.result, model: data.model, at: new Date(), verify: v, pagesSent: ex.items.length };
     renderResult();
-    setStep("report", "done");
-    $("pTitle").textContent = "Report ready";
-    $("results").scrollIntoView();
+    setTimeout(() => $("results").scrollIntoView(), 400);
   } catch (err) {
-    clearInterval(timer);
-    setStep("model", "", "");
-    $("pTitle").textContent = "That run did not finish";
+    clearInterval(cycleTimer);
+    setStage(null);
+    setTitle("That run did not finish");
     showErr(err.message || String(err));
-  } finally { state.running = false; updateRun(); }
+  } finally { clearInterval(timer); state.running = false; updateRun(); }
 });
 
-/* ---------------- Results ---------------- */
+/* ---------------- Report ---------------- */
+const lc = (s) => String(s || "").toLowerCase();
 function tone(v) {
-  const s = String(v || "").toLowerCase();
+  const s = lc(v);
   if (!s || s.startsWith("insufficient") || s.startsWith("not")) return "c-na";
   if (/^(high|complex|unstable|tall|mechanistic|reciprocal)/.test(s)) return "c-hot";
   if (/^(medium|moderate|low-moderate|high-moderate|mixed|sequential)/.test(s)) return "c-warn";
   if (/^(low|simple|stable|flat|organic|pooled)/.test(s)) return "c-ok";
   return "c-acc";
 }
-function chip(v) { const s = String(v || "n/a"); return s.length > 28 ? `<span class="longval">${esc(s)}</span>` : `<span class="chip ${tone(s)}">${esc(s)}</span>`; }
-function evList(ev) { return (ev && ev.length) ? `<ul class="ev">${ev.map(x => `<li><span class="ref">${esc(x.ref)}</span> <span class="chip c-na">${esc(x.tag)}</span><br>${x.quote ? `<q>${esc(x.quote)}</q>` : ""}</li>`).join("")}</ul>` : `<p class="hint">No evidence items listed.</p>`; }
-function findRating(rs, words) { return rs.find(r => words.some(w => (String(r.indicator) + " " + String(r.framework)).toLowerCase().includes(w))); }
+function chip(v) { const s = String(v || "n/a"); return s.length > 28 ? `<span>${esc(s)}</span>` : `<span class="chip ${tone(s)}">${esc(s)}</span>`; }
+function lensKey(r) { const m = String(r.framework || "").match(/F\s*(\d)/i); return m ? "F" + m[1] : null; }
+function findR(rs, k, words) { return rs.find(r => lensKey(r) === k && words.some(w => lc(r.indicator).includes(w))); }
+function level3(v) { const s = lc(v); if (/^high|^tall|^complex/.test(s)) return 3; if (/^medium|moderate|mixed/.test(s)) return 2; if (/^low|^flat|^simple/.test(s)) return 1; return 0; }
+const VB = { ok: ["ok", "verified on page"], near: ["near", "close match"], no: ["no", "not found on page"], tag: ["tag", "inference"] };
+function quotes(ev, c) {
+  if (!ev || !ev.length) return `<p class="hint">No quotations listed.</p>`;
+  return ev.map(e => { const v = VB[e._v || "tag"]; return `<div class="quote" style="--c:var(${c || "--accent"})"><div class="meta"><span class="ref">${esc(e.ref)}</span><span class="vb ${v[0]}">${v[1]}</span><span class="vb tag">${esc(e.tag)}</span></div>${e.quote ? `<q>${esc(e.quote)}</q>` : ""}</div>`; }).join("");
+}
+function signals(k) {
+  const t = state.totals && state.totals[k]; if (!t) return "";
+  const w = Object.entries(t.words).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return w.length ? `<div class="signals"><span>Signals spotted in the report</span><div class="chips">${w.map(x => `<span class="kchip">${esc(x[0])}<i>×${x[1]}</i></span>`).join("")}</div></div>` : "";
+}
+function lensCard(k, body, rows) {
+  const L = lensOf(k); const ev = []; rows.forEach(r => (r.evidence || []).forEach(e => ev.push(e)));
+  const verified = ev.filter(e => e._v === "ok" || e._v === "near").length;
+  return `<article class="lcard fade-in" style="--c:var(${L.c})"><div class="lh"><div><small>${esc(L.k)} · ${esc(L.who)}</small><h4>${esc(L.name)}</h4></div></div>${body}
+    ${signals(k)}
+    <details class="ev"><summary>Ratings and evidence (${ev.length} quote${ev.length === 1 ? "" : "s"}, ${verified} verified)</summary>
+      <div class="rlist">${rows.map(r => `<div class="rrow"><div><b>${esc(r.indicator)}</b><div class="hint">${esc(r.basis || "")}</div></div><div style="text-align:right">${chip(r.rating)}<div class="hint">${esc(r.confidence || "")}</div></div></div>`).join("")}</div>
+      <div style="margin-top:10px">${quotes(ev, L.c)}</div></details></article>`;
+}
 
 function renderResult() {
-  const { company, data } = state.result;
-  const c = data.context || {};
-  const out = $("resultsInner");
-  $("results").hidden = false;
-  if (data.pack_ok === false) {
-    out.innerHTML = `<div class="card"><h3 class="ct">Not enough to diagnose ${esc(c.company || company)}</h3><p>The minimum evidence is missing:</p><ul class="plain">${(data.missing || []).map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>`;
-    return;
-  }
-  const order = { high: 0, medium: 1, low: 2 };
-  const bns = (data.bottlenecks || []).slice().sort((a, b) => (order[String(a.severity).toLowerCase()] ?? 3) - (order[String(b.severity).toLowerCase()] ?? 3));
-  const count = (s) => bns.filter(b => String(b.severity).toLowerCase() === s).length;
+  const { company, data, verify } = state.result;
+  const c = data.context || {}; const out = $("resultsInner"); $("results").hidden = false;
+  if (data.pack_ok === false) { out.innerHTML = `<div class="card"><h3 class="ct">Not enough to diagnose ${esc(c.company || company)}</h3><p>The minimum evidence is missing:</p><ul class="plain">${(data.missing || []).map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>`; return; }
   const rs = data.ratings || [];
-  const unc = findRating(rs, ["uncertainty level", "uncertainty"]);
+  const order = { high: 0, medium: 1, low: 2 };
+  const bns = (data.bottlenecks || []).slice().sort((a, b) => (order[lc(a.severity)] ?? 3) - (order[lc(b.severity)] ?? 3));
+  const cnt = (s) => bns.filter(b => lc(b.severity) === s).length;
+  const unc = findR(rs, "F5", ["uncertainty"]), cx = findR(rs, "F5", ["complex"]), dy = findR(rs, "F5", ["dynam", "change", "stab"]);
   const d = data.design || {};
-  let h = `<div class="sec-head"><div class="eyebrow">Diagnosis</div><div><h2>${esc(c.company || company)}</h2><p>${esc([c.industry, c.size, c.geography, c.stage].filter(Boolean).join(" · ") || "Context not stated in the uploads")}</p></div></div>`;
-  h += `<div class="summary">
-    <div><div class="k">Bottlenecks</div><div class="co">${bns.length} found</div><div class="sub">${count("high")} high · ${count("medium")} medium · ${count("low")} low</div></div>
-    <div><div class="k">Environment</div><div class="v">${esc(unc ? unc.rating : "n/a")}</div><div class="sub">uncertainty (Duncan)</div></div>
-    <div><div class="k">Design</div><div class="v">${esc(d.classification || "n/a")}</div><div class="sub">${esc(d.score || "")}</div></div>
-    <div><div class="k">Evidence</div><div class="v">${state.docs.length}</div><div class="sub">document(s) read</div></div>
-    <div><div class="k">Model</div><div class="v" style="font-size:20px;margin-top:12px">${esc(state.result.model || "")}</div><div class="sub">${esc(state.result.at.toLocaleString())}</div></div>
-  </div>`;
-  h += `<div class="toolbar"><p class="hint">${c.gaps && c.gaps.filter(Boolean).length ? "Evidence gaps: " + esc(c.gaps.filter(Boolean).join("; ")) : "Ranked by severity. Open any card's evidence to see why it was flagged."}</p><div class="btns"><button type="button" class="btn" id="copy">Copy report</button><button type="button" class="btn" id="print">Save as PDF</button></div></div>`;
-  h += `<div class="bns">`;
-  if (!bns.length) h += `<div class="card"><p>No bottleneck pattern matched the ratings. See the ratings and the patterns that could not be checked below.</p></div>`;
+  const hier = findR(rs, "F1", ["hierarch"]), cen = findR(rs, "F1", ["centrali"]);
+  const inter = findR(rs, "F3", ["interdepend", ""]); const form = findR(rs, "F4", ["form", "group"]), link = findR(rs, "F4", ["link"]);
+
+  // Environment quadrant
+  const cxs = lc(cx && cx.rating), dys = lc(dy && dy.rating), us = lc(unc && unc.rating);
+  let quad = null;
+  if (cxs && dys && !cxs.startsWith("insuff") && !dys.startsWith("insuff")) quad = (cxs.startsWith("complex") ? "C" : "S") + (dys.startsWith("unstable") ? "U" : "S");
+  else if (us) quad = us.startsWith("high-mod") ? "SU" : us.startsWith("high") ? "CU" : us.startsWith("low-mod") ? "CS" : us.startsWith("low") ? "SS" : null;
+  const uScore = { SS: 15, CS: 38, SU: 65, CU: 88 }[quad] ?? 50;
+  const dsg = lc(d.classification);
+  const oScore = dsg.startsWith("mech") ? 15 : dsg.startsWith("org") ? 85 : dsg.startsWith("mix") ? 50 : 40;
+  const gap = uScore - oScore;
+  const fit = !quad || dsg.startsWith("insuff") || !dsg ? { cls: "c-na", t: "Fit could not be judged: not enough evidence on environment or design." } : gap > 25 ? { cls: "v-hot", t: `Misfit: a ${dsg} design in a ${{ SS: "simple, stable", CS: "complex but stable", SU: "simple but unstable", CU: "complex and unstable" }[quad]} environment. Duncan's grid calls for a more organic, decentralized design.` } : gap < -25 ? { cls: "v-warn", t: "Misfit: more organic than this calm environment needs. Some coordination may be wasted effort." } : { cls: "v-ok", t: "Fit: the design type broadly matches the level of uncertainty." };
+  const Q = (id, cap, sub) => `<div class="q ${quad === id ? "here" : ""}">${quad === id ? `<span class="you">${esc((c.company || company).split(/[ (]/)[0])}</span>` : ""}<small>${sub}</small><b>${cap}</b></div>`;
+
+  const levels = level3(hier && hier.rating) === 3 ? 5 : level3(hier && hier.rating) === 1 ? 3 : 4;
+  const linkL = level3(link && link.rating);
+
+  let h = `<div class="res-head fade-in"><div><div class="eyebrow">Diagnosis · ${esc(state.result.at.toLocaleDateString())}</div><h2>${esc(c.company || company)}</h2><div class="ctx">${esc([c.industry, c.size, c.geography, c.stage].filter(Boolean).join(" · ") || "Context not stated in the uploads")}</div></div>
+    <div class="bigstat"><b>${bns.length}</b><span>bottleneck${bns.length === 1 ? "" : "s"} · ${cnt("high")} high, ${cnt("medium")} medium, ${cnt("low")} low</span><div><span class="verified-pill">${verify.ok} of ${verify.total} quotes verified on the page</span></div></div></div>`;
+  if (bns[0]) h += `<p class="headline fade-in">${esc(bns[0].summary || bns[0].title)}</p>`;
+  h += `<div class="toolbar"><p class="hint">${state.docs.length} document(s), ${state.result.pagesSent} pages read by ${esc(state.result.model || "the model")}. ${c.gaps && c.gaps.filter(Boolean).length ? "Gaps: " + esc(c.gaps.filter(Boolean).join("; ")) : ""}</p><div class="btns"><button type="button" class="btn small" id="copy">Copy report</button><button type="button" class="btn small" id="print">Save as PDF</button></div></div>`;
+
+  h += `<div class="duo"><div class="card fade-in"><h3 class="ct">Where it sits on Duncan's grid</h3><p class="sub">Environment rated first; the design type is then judged against it.</p>
+    <div class="grid2x2"><div class="axis-y" style="grid-row:1/3">Change →</div>${Q("SS", "Low uncertainty", "Simple + stable")}${Q("CS", "Low-moderate", "Complex + stable")}${Q("SU", "High-moderate", "Simple + unstable")}${Q("CU", "High uncertainty", "Complex + unstable")}<div></div><div class="axis-x" style="grid-column:2/4">Complexity →</div></div>
+    <div class="fitline verdict ${fit.cls}" style="margin-top:14px"><span class="tag">Design: ${esc(d.classification || "n/a")}</span><p style="color:inherit">${esc(fit.t)}</p></div></div>
+    <div class="card fade-in"><h3 class="ct">Its structure, redrawn from the ratings</h3><p class="sub">Layers from hierarchy, top node from centralization, dotted lines from linkage strength.</p><svg id="orgRes" class="org-svg" viewBox="0 0 440 240" role="img" aria-label="Organization chart drawn from the company's ratings"></svg>
+    <div class="readouts"><div><span>Hierarchy</span><b>${esc((hier && hier.rating) || "n/a")}</b></div><div><span>Centralization</span><b>${esc((cen && cen.rating) || "n/a")}</b></div><div><span>Linkages</span><b>${esc((link && link.rating) || "n/a")}</b></div></div></div></div>`;
+
+  // Lens cards
+  const byK = (k) => rs.filter(r => lensKey(r) === k);
+  const f5 = `<div class="val">${esc((unc && unc.rating) || "n/a")}</div><div class="chips">${chip(cx && cx.rating ? "Complexity: " + cx.rating : "")}${chip(dy && dy.rating ? "Change: " + dy.rating : "")}</div>`.replace(/<span class="chip c-na">n\/a<\/span>/g, "");
+  const dims = [["Centralization", "centrali"], ["Formalization", "formali"], ["Hierarchy", "hierarch"], ["Specialization", "speciali"], ["Complexity", "complex"]];
+  const f1 = dims.map(([lab, w]) => { const r = findR(rs, "F1", [w]); const n = level3(r && r.rating); return `<div class="meter"><span>${lab}</span><div class="segs ${n ? "" : "na"}">${[1, 2, 3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div><em>${esc(n ? r.rating : "No evidence")}</em></div>`; }).join("");
+  const sc = parseFloat(String(d.score || "").match(/[\d.]+/) || "");
+  const pos = Math.max(4, Math.min(96, oScore));
+  const f2 = `<div class="val">${esc(d.classification || "n/a")}</div><div class="scale"><div class="track"></div><div class="mk" style="left:${pos}%"></div></div><div class="scale-ends"><span>Mechanistic</span><span>Mixed</span><span>Organic</span></div><p class="hint">${esc(d.score || "")} ${esc(d.note || "")}</p>`;
+  const it = lc(inter && inter.rating);
+  const icon = (t) => t === "p" ? `<svg viewBox="0 0 52 26"><circle cx="10" cy="13" r="5" fill="none" stroke="currentColor"/><circle cx="42" cy="13" r="5" fill="none" stroke="currentColor"/><rect x="20" y="9" width="12" height="8" rx="2" fill="currentColor" opacity=".4"/></svg>` : t === "s" ? `<svg viewBox="0 0 52 26"><circle cx="8" cy="13" r="5" fill="none" stroke="currentColor"/><circle cx="26" cy="13" r="5" fill="none" stroke="currentColor"/><circle cx="44" cy="13" r="5" fill="none" stroke="currentColor"/><path d="M13 13h8M31 13h8" stroke="currentColor"/></svg>` : `<svg viewBox="0 0 52 26"><circle cx="8" cy="13" r="5" fill="none" stroke="currentColor"/><circle cx="26" cy="6" r="5" fill="none" stroke="currentColor"/><circle cx="44" cy="13" r="5" fill="none" stroke="currentColor"/><path d="M12 10l10-3M22 9l-10 4M30 7l10 4M40 13l-10-4" stroke="currentColor"/></svg>`;
+  const f3 = `<div class="val">${esc((inter && inter.rating) || "n/a")}</div><div class="seg3">${[["p", "Pooled"], ["s", "Sequential"], ["r", "Reciprocal"]].map(([k, lab]) => `<div class="${it.startsWith(lab.toLowerCase()) ? "on" : ""}">${icon(k)}${lab}</div>`).join("")}</div>`;
+  const ladderOn = linkL === 3 ? 6 : linkL === 2 ? 4 : linkL === 1 ? 2 : 0;
+  const f4 = `<div class="val">${esc((form && form.rating) || "n/a")}</div><div class="ladder">${[1, 2, 3, 4, 5, 6].map(i => `<div class="${i <= ladderOn ? "on" : ""}" style="height:${18 + i * 9}px"></div>`).join("")}</div><div class="ladder-l">${["Info", "Liaison", "Task force", "Integr.", "Teams", "Relational"].map(s => `<span>${s}</span>`).join("")}</div><p class="hint">Linkage strength: ${esc((link && link.rating) || "n/a")}</p>`;
+  h += `<h3 class="secl">Five lenses</h3><div class="lenses-res">${lensCard("F5", f5, byK("F5"))}${lensCard("F1", f1, byK("F1"))}${lensCard("F2", f2, byK("F2"))}${lensCard("F3", f3, byK("F3"))}${lensCard("F4", f4, byK("F4"))}</div>`;
+
+  // Bottlenecks
+  const PAT = {
+    P1: [["Centralization", "F1", ["centrali"]], ["Uncertainty", "F5", ["uncertainty"]]], P2: [["Centralization", "F1", ["centrali"]], ["Hierarchy", "F1", ["hierarch"]]],
+    P3: [["Design", "F2", null], ["Change", "F5", ["dynam", "change", "stab"]]], P4: [["Interdependence", "F3", ["interdepend", ""]], ["Linkages", "F4", ["link"]]],
+    P5: [["Interdependence", "F3", ["interdepend", ""]], ["Change", "F5", ["dynam", "change", "stab"]]], P6: [["Form", "F4", ["form", "group"]], ["Complexity", "F1", ["complex"]]],
+    P7: [["Form", "F4", ["form", "group"]]], P8: [["Form", "F4", ["form", "group"]], ["Linkages", "F4", ["link"]]],
+    P9: [["Formalization", "F1", ["formali"]], ["Change", "F5", ["dynam", "change", "stab"]]], P10: [["Linkages", "F4", ["link"]], ["Uncertainty", "F5", ["uncertainty"]]]
+  };
+  h += `<h3 class="secl">Bottlenecks</h3><div class="bns">`;
+  if (!bns.length) h += `<div class="card"><p>No bottleneck pattern matched the ratings. Check the patterns that could not be assessed below before reading this as a clean bill of health.</p></div>`;
   bns.forEach((b, i) => {
-    const sev = String(b.severity || "").toLowerCase();
-    h += `<article class="bn ${esc(sev)}">
-      <div class="bn-head"><div><span class="num">Bottleneck ${i + 1} · ${esc((b.patterns || []).join(", "))}</span><h3>${esc(b.title)}</h3></div>
-      <div class="chips"><span class="chip ${sev === "high" ? "c-hot" : sev === "medium" ? "c-warn" : "c-ok"}">${esc(b.severity)} severity</span><span class="chip c-acc">${esc(b.confidence)} confidence</span></div></div>
-      <p>${esc(b.summary)}</p>
-      <details class="why"><summary>Show evidence: why this diagnosis?</summary><div class="why-grid">
-        <div><h4>Evidence</h4>${evList(b.evidence)}</div>
-        <div><h4>Rule applied</h4><p style="font-size:14px">${esc(b.rule_applied)}</p></div>
-        <div><h4>Reasoning</h4><ol class="reason">${(b.reasoning || []).map(r => `<li>${esc(r)}</li>`).join("")}</ol></div>
-      </div></details>
-      <div class="opts">${(b.options || []).map(o => `<div class="opt"><span class="code">${esc(o.code)}</span><b>${esc(o.name)}</b><dl><dt>Benefit</dt><dd>${esc(o.benefit)}</dd><dt>Risk</dt><dd>${esc(o.risk)}</dd><dt>Trade-off</dt><dd>${esc(o.tradeoff)}</dd>${o.fit ? `<dt>Why here</dt><dd>${esc(o.fit)}</dd>` : ""}</dl></div>`).join("")}</div>
-      ${b.evidence_needed ? `<p class="hint"><b>To choose between options:</b> ${esc(b.evidence_needed)}</p>` : ""}
-    </article>`;
+    const sev = lc(b.severity); const p0 = (b.patterns || [])[0];
+    const conds = (PAT[p0] || []).map(([lab, k, w]) => { const r = w ? findR(rs, k, w) : null; const val = w ? (r && r.rating) : d.classification; return `<div class="cond"><span class="hint">${esc(lab)}</span><b>${esc(val || "n/a")}</b></div>`; });
+    h += `<article class="bn ${esc(sev)} fade-in"><div class="bn-head"><div><span class="num">Bottleneck ${i + 1} · ${esc((b.patterns || []).join(", "))}</span><h3>${esc(b.title)}</h3></div><div class="chips"><span class="chip ${sev === "high" ? "c-hot" : sev === "medium" ? "c-warn" : "c-ok"}">${esc(b.severity)} severity</span><span class="chip c-acc">${esc(b.confidence)} confidence</span></div></div>
+      ${conds.length ? `<div class="formula">${conds.join('<span class="op">+</span>')}<span class="op">→</span><div class="res"><span>${esc(p0 || "")}</span><b>${esc(b.title)}</b></div></div>` : ""}
+      <p style="margin:0">${esc(b.summary)}</p>
+      <div class="opts">${(b.options || []).map(o => `<div class="opt"><span class="code">${esc(o.code)}</span><b>${esc(o.name)}</b><div class="tri"><div><span>Benefit</span>${esc(o.benefit)}</div><div><span>Risk</span>${esc(o.risk)}</div><div><span>Trade-off</span>${esc(o.tradeoff)}</div>${o.fit ? `<div><span>Why here</span>${esc(o.fit)}</div>` : ""}</div></div>`).join("")}</div>
+      <details class="ev"><summary>Show evidence: why this diagnosis?</summary><div class="why-grid"><div><h5>Evidence</h5>${quotes(b.evidence)}</div><div><h5>Rule applied</h5><p style="font-size:14px;margin:0">${esc(b.rule_applied)}</p></div><div><h5>Reasoning</h5><ol class="reason">${(b.reasoning || []).map(r => `<li>${esc(r)}</li>`).join("")}</ol></div>${b.evidence_needed ? `<div><h5>To choose between options</h5><p style="font-size:14px;margin:0">${esc(b.evidence_needed)}</p></div>` : ""}</div></details></article>`;
   });
-  h += `</div><div class="two"><div class="card"><h3 class="ct">Framework ratings</h3>`;
-  const groups = [];
-  rs.forEach(r => { const k = r.framework || "Other"; let g = groups.find(x => x.k === k); if (!g) groups.push(g = { k, rows: [] }); g.rows.push(r); });
-  groups.forEach(g => {
-    h += `<div class="rgroup"><h4 class="rghead">${esc(g.k)}</h4>`;
-    g.rows.forEach(r => {
-      const ev = r.evidence || [];
-      h += `<div class="rrow"><div><div class="nm">${esc(r.indicator)}</div><div class="cf">${esc(r.confidence || "")} confidence</div></div><div>${chip(r.rating)}</div><details><summary>Evidence (${ev.length})</summary>${r.basis ? `<p class="hint" style="margin:6px 0 8px">${esc(r.basis)}</p>` : ""}${evList(ev)}</details></div>`;
-    });
-    h += `</div>`;
-  });
-  h += `</div><div style="display:grid;gap:20px"><div class="card"><h3 class="ct">Could not be checked</h3>`;
-  const na = data.not_assessable || [];
-  h += na.length ? na.map(n => `<div class="na-row"><span class="ref">${esc(n.pattern)}</span><div>${esc(n.reason)}${n.needed ? `<div class="hint">Would need: ${esc(n.needed)}</div>` : ""}</div></div>`).join("") : `<p class="hint">Every pattern could be checked.</p>`;
-  h += `</div><div class="card"><h3 class="ct">Limits and judgment</h3><ul class="plain">${(data.limitations || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
-  const rd = (data.rule_disagreements || []).filter(Boolean);
-  if (rd.length) h += `<p class="hint" style="margin-top:12px"><b>Where the model's judgment differed from the rules:</b></p><ul class="plain">${rd.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-  h += `</div></div></div>`;
+  h += `</div>`;
+  const na = data.not_assessable || []; const rd = (data.rule_disagreements || []).filter(Boolean);
+  h += `<div class="duo"><div class="card"><h3 class="ct">Could not be checked</h3><p class="sub">Patterns that need evidence the uploads did not have.</p>${na.length ? na.map(n => `<div class="na-row"><span class="ref">${esc(n.pattern)}</span><div>${esc(n.reason)}${n.needed ? `<div class="hint">Would need: ${esc(n.needed)}</div>` : ""}</div></div>`).join("") : `<p class="hint">Every pattern could be checked.</p>`}</div>
+    <div class="card"><h3 class="ct">Limits and judgment</h3><p class="sub">What public documents cannot show.</p><ul class="plain">${(data.limitations || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>${rd.length ? `<p class="hint" style="margin-top:12px"><b>Where the model's judgment differed from the rules:</b></p><ul class="plain">${rd.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div></div>`;
   out.innerHTML = h;
+  drawOrg($("orgRes"), oScore, uScore, { levels, links: linkL ? (linkL - 1) / 2 : 0, caption: `${levels} levels · ${d.classification || "design n/a"}` });
   $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(reportText()); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy report", 2000); } catch (e) { showErr("Copy was blocked by the browser."); } });
   $("print").addEventListener("click", () => window.print());
 }
 
 function reportText() {
-  const { company, data } = state.result; const c = data.context || {}; const L = [];
-  L.push(`BOTTLENECK DETECTOR: ${c.company || company}`, `Documents: ${state.docs.map(d => d.id + " " + d.name).join("; ")}`, `Model: ${state.result.model}`, "");
+  const { company, data, verify } = state.result; const c = data.context || {}; const L = [];
+  L.push(`BOTTLENECK DETECTOR: ${c.company || company}`, `Documents: ${state.docs.map(d => d.id + " " + d.name).join("; ")}`, `Model: ${state.result.model}. Quotes verified on the page: ${verify.ok} of ${verify.total}.`, "");
   L.push("RATINGS"); (data.ratings || []).forEach(r => L.push(`- ${r.framework} / ${r.indicator}: ${r.rating} (${r.confidence}) [${(r.evidence || []).map(e => e.ref).join(", ")}]`));
   if (data.design) L.push(`- Overall design: ${data.design.classification} ${data.design.score || ""}`);
   L.push("", "BOTTLENECKS");
   (data.bottlenecks || []).forEach((b, i) => {
     L.push(`${i + 1}. ${b.title} [${(b.patterns || []).join(", ")}] Severity ${b.severity}, confidence ${b.confidence}`, `   ${b.summary}`);
-    (b.evidence || []).forEach(e => L.push(`   Evidence ${e.ref} (${e.tag}): "${e.quote}"`));
+    (b.evidence || []).forEach(e => L.push(`   Evidence ${e.ref} (${e.tag}${e._v ? ", " + VB[e._v][1] : ""}): "${e.quote}"`));
     L.push(`   Rule: ${b.rule_applied}`);
     (b.options || []).forEach(o => L.push(`   Option ${o.code} ${o.name}. Benefit: ${o.benefit}. Risk: ${o.risk}. Trade-off: ${o.tradeoff}.`));
   });
