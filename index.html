@@ -162,6 +162,30 @@ h1.display em { font-style: normal; color: var(--hot); position: relative; }
 @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 @media (max-width: 1000px) { .scroll-cue { display: none; } }
 
+
+/* hero plate */
+.plate { margin: 0; position: relative; border-radius: 28px; padding: 20px 22px 22px; color: #12142b; overflow: hidden; isolation: isolate; opacity: 0; animation: fade 1.2s .3s var(--ease) forwards;
+  background: radial-gradient(60% 55% at 12% 8%, #e6ff7a 0%, transparent 70%), radial-gradient(55% 60% at 92% 18%, #c9b8ff 0%, transparent 70%), radial-gradient(70% 60% at 85% 95%, #9fdcff 0%, transparent 70%), radial-gradient(60% 50% at 8% 92%, #ffd6b0 0%, transparent 70%), #f6f7ff;
+  box-shadow: 0 50px 100px -50px rgba(120, 140, 255, .55), 0 0 0 1px rgba(255, 255, 255, .5) inset; }
+.plate::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35; background-image: radial-gradient(rgba(18, 20, 43, .22) 1px, transparent 1px); background-size: 16px 16px; mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.plate-top { display: flex; justify-content: space-between; gap: 12px; }
+.plate .label { color: rgba(18, 20, 43, .6); }
+.plate svg { display: block; width: 100%; height: auto; margin: 6px 0 4px; overflow: visible; }
+.plate .glass { fill: none; stroke: #12142b; stroke-width: 1.6; stroke-linecap: round; opacity: .55; }
+.plate .glass.thin { stroke-width: 1; opacity: .25; stroke-dasharray: 2 5; }
+.plate .chip rect { fill: rgba(255, 255, 255, .72); stroke: rgba(18, 20, 43, .18); }
+.plate .chip text { font: 500 12px var(--text); fill: #12142b; }
+.plate .chip.up { transition: transform .5s var(--ease); }
+.plate .chip.hot rect { fill: #12142b; stroke: #12142b; }
+.plate .chip.hot text { fill: #e6ff7a; font-weight: 600; }
+.plate .chip.down rect { fill: transparent; stroke: #12142b; stroke-dasharray: 3 3; opacity: .55; }
+.plate .chip.down text { fill: rgba(18, 20, 43, .7); }
+.plate .halo { fill: none; stroke: #12142b; stroke-opacity: .2; stroke-width: 1; stroke-dasharray: 2 4; transform-origin: 260px 236px; animation: spin 30s linear infinite; }
+.plate .note path { fill: none; stroke: #12142b; stroke-opacity: .45; stroke-width: 1; }
+.plate .note text { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; fill: rgba(18, 20, 43, .6); }
+.plate figcaption { font-size: 14.5px; line-height: 1.5; color: rgba(18, 20, 43, .78); max-width: 34em; border-top: 1px solid rgba(18, 20, 43, .14); padding-top: 14px; }
+.plate figcaption b { color: #12142b; font-weight: 600; }
+
 /* ---------- sections ---------- */
 section.s { position: relative; padding: clamp(88px, 12vw, 160px) 0; border-bottom: 1px solid var(--line); }
 .s-head { display: grid; grid-template-columns: 1fr 2.2fr; gap: 32px; margin-bottom: clamp(40px, 6vw, 72px); align-items: start; }
@@ -527,25 +551,18 @@ footer { padding: 80px 0 48px; }
         </div>
       </div>
 
-      <div class="sim" aria-label="Live model of an organisation. Drag the dot to change its structure and its environment.">
-        <div class="sim-top"><span class="label live">Live model</span><span class="label" id="simHint">Drag the dot</span></div>
-        <canvas id="cv" aria-hidden="true"></canvas>
-        <div class="sim-foot">
-          <div class="pad" id="pad" role="slider" tabindex="0" aria-label="Organisation design and environment. Left to right: rule-bound to adaptive. Bottom to top: calm to turbulent. Use arrow keys." aria-valuetext="">
-            <div class="zone"></div>
-            <span class="ax" style="left:8px;bottom:6px">Rules</span><span class="ax" style="right:8px;bottom:6px">Adaptive</span><span class="ax" style="left:8px;top:6px">Turbulent</span>
-            <div class="puck" id="puck"></div>
-          </div>
-          <div class="readout">
-            <div class="verdict" id="verdict" aria-live="polite"><span class="label" id="vTag">Reading</span><b id="vTitle">…</b><p id="vText"></p></div>
-            <div class="meters">
-              <div><span class="label">Waiting</span><b id="mQ">0</b></div>
-              <div><span class="label">Time to decide</span><b id="mT">0.0s</b></div>
-              <div><span class="label">Layers</span><b id="mL">4</b></div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <figure class="plate" aria-label="Illustration of a bottleneck">
+        <div class="plate-top"><span class="label">Fig. 1</span><span class="label">P1 · Decisions wait at the top</span></div>
+        <svg viewBox="0 0 520 470" role="img" aria-label="Illustration: many decisions crowd above a narrow neck where a single approval passes through, then a few decisions flow out below">
+  <path class="glass" d="M28 14 C 20 200, 232 200, 236 236 C 232 272, 20 272, 28 458 M492 14 C 500 200, 288 200, 284 236 C 288 272, 500 272, 492 458"/>
+  <path class="glass thin" d="M28 14 H 492 M28 458 H 492"/>
+  <g class="chip up" transform="translate(120 50) rotate(-6)"><rect x="-51.0" y="-13" width="101.9" height="26" rx="13"/><text y="4.5" text-anchor="middle">fleet order</text></g><g class="chip up" transform="translate(250 44) rotate(3)"><rect x="-51.0" y="-13" width="101.9" height="26" rx="13"/><text y="4.5" text-anchor="middle">fare change</text></g><g class="chip up" transform="translate(386 54) rotate(-4)"><rect x="-44.0" y="-13" width="88.1" height="26" rx="13"/><text y="4.5" text-anchor="middle">new route</text></g><g class="chip up" transform="translate(162 94) rotate(5)"><rect x="-44.0" y="-13" width="88.1" height="26" rx="13"/><text y="4.5" text-anchor="middle">crew swap</text></g><g class="chip up" transform="translate(362 94) rotate(-3)"><rect x="-54.4" y="-13" width="108.8" height="26" rx="13"/><text y="4.5" text-anchor="middle">capex ₹50 cr</text></g><g class="chip up" transform="translate(204 136) rotate(-2)"><rect x="-64.8" y="-13" width="129.5" height="26" rx="13"/><text y="4.5" text-anchor="middle">vendor sign-off</text></g><g class="chip up" transform="translate(338 138) rotate(5)"><rect x="-54.4" y="-13" width="108.8" height="26" rx="13"/><text y="4.5" text-anchor="middle">delay waiver</text></g><g class="chip up" transform="translate(258 96) rotate(-7)"><rect x="-40.6" y="-13" width="81.2" height="26" rx="13"/><text y="4.5" text-anchor="middle">slot bid</text></g><g class="chip up" transform="translate(324 176) rotate(4)"><rect x="-57.9" y="-13" width="115.7" height="26" rx="13"/><text y="4.5" text-anchor="middle">refund policy</text></g><g class="chip up" transform="translate(210 178) rotate(-3)"><rect x="-47.5" y="-13" width="95.0" height="26" rx="13"/><text y="4.5" text-anchor="middle">IT upgrade</text></g>
+  <g class="neck"><circle cx="260" cy="236" r="40" class="halo"/><g class="chip hot" transform="translate(260 236) rotate(0)"><rect x="-61.3" y="-13" width="122.6" height="26" rx="13"/><text y="4.5" text-anchor="middle">board approval</text></g></g>
+  <g class="chip down" transform="translate(186 334) rotate(-4)"><rect x="-37.2" y="-13" width="74.3" height="26" rx="13"/><text y="4.5" text-anchor="middle">decided</text></g><g class="chip down" transform="translate(334 362) rotate(5)"><rect x="-37.2" y="-13" width="74.3" height="26" rx="13"/><text y="4.5" text-anchor="middle">shipped</text></g><g class="chip down" transform="translate(258 412) rotate(0)"><rect x="-26.8" y="-13" width="53.6" height="26" rx="13"/><text y="4.5" text-anchor="middle">done</text></g>
+  <g class="note"><path d="M398 262 L 340 244"/><text x="404" y="266">one approver</text></g>
+</svg>
+        <figcaption><b>Ten decisions, one neck.</b> When every exception needs the same approval, the queue forms above it and the organisation slows, however hard people work.</figcaption>
+      </figure>
     </div>
     <div class="scroll-cue label" aria-hidden="true">Scroll<i></i></div>
   </section>
@@ -714,134 +731,6 @@ const LENSES = [
     kw: [["segment", "segment"], ["division", "division"], ["business unit", "business unit"], ["functional", "functional"], ["matrix", "matrix"], ["region", "region"], ["subsidiar", "subsidiary"], ["cross-functional", "cross-functional"], ["task force", "task force"], ["liaison", "liaison"], ["joint venture", "joint venture"], ["outsourc", "outsourcing"]] }
 ];
 const lensOf = (k) => LENSES.find(l => l.k === k);
-
-/* ---------------- Hero: a live organisation ---------------- */
-const sim = { o: .22, u: .78, t: 0, parts: [], served: 0, lat: [], net: null, spawnAcc: 0, serveAcc: 0, auto: !reduceMotion, visible: true, W: 0, H: 0, dpr: 1 };
-const cv = $("cv"), cx2 = cv.getContext("2d");
-function buildNet() {
-  const o = sim.o, W = sim.W, H = sim.H;
-  const levels = Math.round(5 - 2 * o);
-  const rows = [];
-  for (let l = 0; l < levels; l++) {
-    const count = l === 0 ? 1 : Math.min(Math.round(Math.pow(2 + o * 1.4, l)), 3 + 3 * l, 15);
-    const y = H * .14 + l * (H * .74) / Math.max(1, levels - 1);
-    const span = Math.min(W * .88, count * 46);
-    const xs = []; for (let i = 0; i < count; i++) xs.push(count === 1 ? W / 2 : W / 2 - span / 2 + i * span / (count - 1));
-    rows.push(xs.map((x, i) => ({ x, y, l, i, parent: null })));
-  }
-  for (let l = 1; l < rows.length; l++) rows[l].forEach((n, i) => { n.parent = rows[l - 1][Math.min(rows[l - 1].length - 1, Math.floor(i * rows[l - 1].length / rows[l].length))]; });
-  sim.net = { rows, levels, top: rows[0][0], leaves: rows[rows.length - 1] };
-}
-function pathUp(n) { const p = []; let c = n; while (c) { p.push(c); c = c.parent; } return p; }
-function spawn() {
-  const leaves = sim.net.leaves; const leaf = leaves[Math.floor(Math.random() * leaves.length)];
-  const side = Math.random() < .5 ? -20 : sim.W + 20;
-  const central = Math.random() < (.92 - .84 * sim.o);
-  const p = { x: side, y: sim.H * (.55 + Math.random() * .45), born: sim.t, way: [{ x: leaf.x, y: leaf.y }], mode: "in", leaf, central, hops: 0 };
-  sim.parts.push(p);
-}
-function step(dt) {
-  const s = sim; s.t += dt;
-  const rate = 1.2 + 8.5 * s.u;
-  s.spawnAcc += dt * rate;
-  while (s.spawnAcc > 1) { s.spawnAcc--; if (s.parts.length < 260) spawn(); }
-  const cap = 2.6;
-  const queue = s.parts.filter(p => p.mode === "wait");
-  s.serveAcc += dt * cap;
-  while (s.serveAcc > 1 && queue.length) { s.serveAcc--; const p = queue.shift(); p.mode = "down"; p.way = pathUp(p.leaf).reverse().slice(1).map(n => ({ x: n.x, y: n.y })); }
-  if (!queue.length) s.serveAcc = Math.min(s.serveAcc, 1);
-  const top = s.net.top; let qi = 0;
-  for (const p of s.parts) {
-    if (p.mode === "wait") {
-      const a = qi * 2.399 + s.t * .6, r = 18 + Math.sqrt(qi) * 7; qi++;
-      p.x += (top.x + Math.cos(a) * r - p.x) * Math.min(1, dt * 6); p.y += (top.y + Math.sin(a) * r - p.y) * Math.min(1, dt * 6);
-      continue;
-    }
-    const tgt = p.way[0];
-    if (!tgt) continue;
-    const dx = tgt.x - p.x, dy = tgt.y - p.y, d = Math.hypot(dx, dy), sp = (p.mode === "lat" ? 150 : p.mode === "in" ? 240 : 180) * dt;
-    if (d <= sp) { p.x = tgt.x; p.y = tgt.y; p.way.shift(); }
-    else { p.x += dx / d * sp; p.y += dy / d * sp; }
-    if (!p.way.length) {
-      if (p.mode === "in") {
-        p.arrived = s.t;
-        if (p.central) { p.mode = "up"; p.way = pathUp(p.leaf).slice(1).map(n => ({ x: n.x, y: n.y })); if (!p.way.length) p.mode = "done"; }
-        else {
-          p.mode = "lat"; const hopsWanted = 1 + Math.round(s.o * (1 - s.u) * 4);
-          const L = s.net.leaves; let idx = L.indexOf(p.leaf); p.way = [];
-          for (let h = 0; h < hopsWanted; h++) { idx = Math.max(0, Math.min(L.length - 1, idx + (Math.random() < .5 ? -1 : 1))); const n = L[idx]; p.way.push({ x: (p.way.length ? p.way[p.way.length - 1].x : p.x) * .5 + n.x * .5, y: n.y + 26 }, { x: n.x, y: n.y }); }
-          p.hops = hopsWanted;
-        }
-      } else if (p.mode === "up") p.mode = "wait";
-      else { p.mode = "done"; s.lat.push(s.t - (p.arrived || p.born)); if (s.lat.length > 40) s.lat.shift(); }
-    }
-  }
-  s.parts = s.parts.filter(p => p.mode !== "done" || (p.fade = (p.fade || 1) - dt * 3) > 0);
-}
-function draw() {
-  const s = sim, c = cx2, W = s.W, H = s.H;
-  const ink = css("--ink"), hot = css("--hot"), lime = css("--f4"), faint = css("--faint");
-  c.clearRect(0, 0, W, H);
-  const rows = s.net.rows;
-  c.lineWidth = 1;
-  for (let l = 1; l < rows.length; l++) for (const n of rows[l]) { c.strokeStyle = faint; c.globalAlpha = .55; c.beginPath(); c.moveTo(n.parent.x, n.parent.y); c.lineTo(n.x, n.y); c.stroke(); }
-  const lat = Math.max(0, (s.o - .25) / .75);
-  if (lat > 0) { c.strokeStyle = lime; c.globalAlpha = lat * .7; c.setLineDash([3, 5]); for (let l = 1; l < rows.length; l++) { const r = rows[l]; for (let i = 0; i < r.length - 1; i++) { c.beginPath(); c.moveTo(r[i].x, r[i].y); c.quadraticCurveTo((r[i].x + r[i + 1].x) / 2, r[i].y + 22, r[i + 1].x, r[i + 1].y); c.stroke(); } } c.setLineDash([]); }
-  c.globalAlpha = 1;
-  const q = s.parts.filter(p => p.mode === "wait").length;
-  const top = s.net.top;
-  if (q) { const g = c.createRadialGradient(top.x, top.y, 0, top.x, top.y, 40 + q * 4); g.addColorStop(0, hot); g.addColorStop(1, "transparent"); c.globalAlpha = Math.min(.5, .08 + q * .025); c.fillStyle = g; c.beginPath(); c.arc(top.x, top.y, 40 + q * 4, 0, 7); c.fill(); c.globalAlpha = 1; }
-  for (const r of rows) for (const n of r) { const isTop = n.l === 0; c.beginPath(); c.arc(n.x, n.y, isTop ? 8 + Math.min(10, q * .5) : 4.5, 0, 7); c.fillStyle = isTop ? (q > 4 ? hot : ink) : css("--panel"); c.fill(); c.lineWidth = 1.5; c.strokeStyle = isTop && q > 4 ? hot : ink; c.stroke(); }
-  for (const p of s.parts) { c.globalAlpha = p.fade != null ? Math.max(0, p.fade) : 1; c.fillStyle = p.mode === "wait" ? hot : p.mode === "lat" ? lime : ink; c.beginPath(); c.arc(p.x, p.y, p.mode === "wait" ? 2.6 : 2, 0, 7); c.fill(); }
-  c.globalAlpha = 1;
-}
-const VERDICTS = {
-  hot: { tag: "Misfit · P1, P3", title: "Decisions queue at the top", text: "A rule-bound, centralized design meets a turbulent environment. Every exception climbs the hierarchy and waits." },
-  ok: { tag: "Fit", title: "Structure matches the world", text: "Rules where things are predictable, lateral links where they are not. Work keeps moving." },
-  warn: { tag: "Misfit · P10", title: "Busy, not fast", text: "An adaptive, heavily linked design in a calm market. Work loops between units that rules could handle." }
-};
-let lastV = "";
-function readouts() {
-  const s = sim, q = s.parts.filter(p => p.mode === "wait").length;
-  const avg = s.lat.length ? s.lat.reduce((a, b) => a + b, 0) / s.lat.length : 0;
-  const gap = s.u - s.o; const v = gap > .25 ? "hot" : gap < -.25 ? "warn" : "ok";
-  $("mQ").textContent = q; $("mT").textContent = avg.toFixed(1) + "s"; $("mL").textContent = s.net.levels;
-  if (v !== lastV) { lastV = v; const V = VERDICTS[v]; $("verdict").className = "verdict " + v; $("vTag").textContent = V.tag; $("vTitle").textContent = V.title; $("vText").textContent = V.text; }
-  $("pad").setAttribute("aria-valuetext", `${s.o < .35 ? "Rule-bound" : s.o > .65 ? "Adaptive" : "Mixed"} design, ${s.u < .35 ? "calm" : s.u > .65 ? "turbulent" : "moderate"} environment. ${VERDICTS[v].title}.`);
-}
-function placePuck() { const pad = $("pad"), r = pad.getBoundingClientRect(); $("puck").style.left = (sim.o * 100) + "%"; $("puck").style.top = ((1 - sim.u) * 100) + "%"; }
-function setOU(o, u, user) {
-  const lv = Math.round(5 - 2 * sim.o);
-  sim.o = Math.max(0, Math.min(1, o)); sim.u = Math.max(0, Math.min(1, u));
-  if (Math.round(5 - 2 * sim.o) !== lv) { buildNet(); sim.parts.forEach(p => { if (p.mode !== "in") p.mode = "done"; else { const L = sim.net.leaves; p.leaf = L[Math.floor(Math.random() * L.length)]; p.way = [{ x: p.leaf.x, y: p.leaf.y }]; } }); }
-  if (user && sim.auto) { sim.auto = false; $("simHint").textContent = "You are steering"; }
-  placePuck();
-}
-function resize() {
-  const r = cv.getBoundingClientRect(); sim.dpr = Math.min(2, devicePixelRatio || 1); sim.W = r.width; sim.H = r.height;
-  cv.width = r.width * sim.dpr; cv.height = r.height * sim.dpr; cx2.setTransform(sim.dpr, 0, 0, sim.dpr, 0, 0); buildNet(); sim.parts = [];
-}
-(function initSim() {
-  resize(); placePuck(); addEventListener("resize", () => { clearTimeout(sim.rt); sim.rt = setTimeout(resize, 150); });
-  const pad = $("pad");
-  const fromEv = (e) => { const r = pad.getBoundingClientRect(); setOU((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height, true); };
-  pad.addEventListener("pointerdown", e => { pad.setPointerCapture(e.pointerId); pad.classList.add("drag"); fromEv(e); });
-  pad.addEventListener("pointermove", e => { if (pad.classList.contains("drag")) fromEv(e); });
-  pad.addEventListener("pointerup", () => pad.classList.remove("drag"));
-  pad.addEventListener("keydown", e => { const k = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key]; if (k) { e.preventDefault(); setOU(sim.o + k[0], sim.u + k[1], true); if (reduceMotion) { for (let i = 0; i < 90; i++) step(1 / 30); draw(); readouts(); } } });
-  new IntersectionObserver(es => es.forEach(x => sim.visible = x.isIntersecting)).observe(cv);
-  let last = performance.now(), t0 = last, rd = 0;
-  if (reduceMotion) { for (let i = 0; i < 240; i++) step(1 / 30); draw(); readouts(); return; }
-  function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (sim.visible && !document.hidden) {
-      if (sim.auto) { const t = (now - t0) / 1000; setOU(.5 + .42 * Math.sin(t * .17 + 4.1), .5 + .4 * Math.sin(t * .29 + 1.1), false); }
-      step(dt); draw(); if ((rd += dt) > .25) { rd = 0; readouts(); }
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
 
 /* ---------------- Manifesto: words light up as you read ---------------- */
 (function () {
