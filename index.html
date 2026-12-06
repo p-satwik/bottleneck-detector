@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bottleneck · an instrument for reading organisations</title>
 <meta name="description" content="Upload a company's annual report. Bottleneck reads it through five organisation-design frameworks and shows where decisions and coordination are likely to get stuck, with the page behind every claim. DWO, IIM Lucknow.">
-<meta name="theme-color" content="#0a0c17">
+<meta name="theme-color" content="#170f1c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -21,15 +21,15 @@
    Display: Syne. Text: Geist. Data: Geist Mono.
    ============================================================ */
 :root {
-  --bg: #0a0c17; --bg2: #0f1224; --panel: #141832; --panel2: #1a1f3f;
-  --ink: #ecebf7; --ink2: #c9c8de; --mute: #8e8fb0; --faint: #565a80;
-  --line: rgba(236, 235, 247, .1); --line2: rgba(236, 235, 247, .2);
-  --hot: #d4ff3a; --hot-bg: rgba(212, 255, 58, .1); --on-hot: #0a0c17;
-  --warn: #ffb347; --warn-bg: rgba(255, 179, 71, .12);
-  --ok: #6cc7ff; --ok-bg: rgba(108, 199, 255, .11);
-  --na-bg: rgba(236, 235, 247, .06);
-  --f5: #ffb347; --f1: #a99bff; --f2: #ff7eb6; --f3: #52e0d0; --f4: #ff8a5c;
-  --glow: 0 0 0 1px var(--line), 0 40px 80px -40px rgba(0, 0, 10, .85);
+  --bg: #170f1c; --bg2: #1d1424; --panel: #221729; --panel2: #2a1d33;
+  --ink: #f5ecf0; --ink2: #d9c8d2; --mute: #a48f9f; --faint: #6b5668;
+  --line: rgba(245, 236, 240, .1); --line2: rgba(245, 236, 240, .2);
+  --hot: #ffb38a; --hot-bg: rgba(255, 179, 138, .12); --on-hot: #170f1c;
+  --warn: #ffcf6b; --warn-bg: rgba(255, 207, 107, .12);
+  --ok: #b9a6ff; --ok-bg: rgba(185, 166, 255, .12);
+  --na-bg: rgba(245, 236, 240, .06);
+  --f5: #ffd27a; --f1: #7fd1c7; --f2: #ff8fb1; --f3: #8ec5ff; --f4: #e6a6ff;
+  --glow: 0 0 0 1px var(--line), 0 40px 80px -40px rgba(10, 0, 12, .85);
   --display: "Syne", "Geist", system-ui, sans-serif;
   --text: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -37,28 +37,28 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #eef0f7; --bg2: #e6e8f2; --panel: #ffffff; --panel2: #f5f6fb;
-  --ink: #12142b; --ink2: #33365a; --mute: #63678a; --faint: #a3a6c2;
-  --line: rgba(18, 20, 43, .1); --line2: rgba(18, 20, 43, .22);
-  --hot: #4433e6; --hot-bg: rgba(68, 51, 230, .08); --on-hot: #ffffff;
+  --bg: #faf3f1; --bg2: #f3e9e6; --panel: #fffaf8; --panel2: #f7eeeb;
+  --ink: #241322; --ink2: #4a3346; --mute: #7d6676; --faint: #b9a6b3;
+  --line: rgba(36, 19, 34, .1); --line2: rgba(36, 19, 34, .22);
+  --hot: #7a2e6b; --hot-bg: rgba(122, 46, 107, .08); --on-hot: #ffffff;
   --warn: #a35f00; --warn-bg: rgba(163, 95, 0, .1);
-  --ok: #0a6fb8; --ok-bg: rgba(10, 111, 184, .09);
-  --na-bg: rgba(18, 20, 43, .05);
-  --f5: #a35f00; --f1: #7c3aed; --f2: #c2185b; --f3: #0f766e; --f4: #c2410c;
-  --glow: 0 0 0 1px var(--line), 0 30px 60px -40px rgba(20, 20, 70, .3);
+  --ok: #5b45c9; --ok-bg: rgba(91, 69, 201, .09);
+  --na-bg: rgba(36, 19, 34, .05);
+  --f5: #a35f00; --f1: #0f766e; --f2: #c2185b; --f3: #1d5fa8; --f4: #8e3aa8;
+  --glow: 0 0 0 1px var(--line), 0 30px 60px -40px rgba(90, 30, 60, .3);
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #eef0f7; --bg2: #e6e8f2; --panel: #ffffff; --panel2: #f5f6fb;
-    --ink: #12142b; --ink2: #33365a; --mute: #63678a; --faint: #a3a6c2;
-    --line: rgba(18, 20, 43, .1); --line2: rgba(18, 20, 43, .22);
-    --hot: #4433e6; --hot-bg: rgba(68, 51, 230, .08); --on-hot: #ffffff;
+    --bg: #faf3f1; --bg2: #f3e9e6; --panel: #fffaf8; --panel2: #f7eeeb;
+    --ink: #241322; --ink2: #4a3346; --mute: #7d6676; --faint: #b9a6b3;
+    --line: rgba(36, 19, 34, .1); --line2: rgba(36, 19, 34, .22);
+    --hot: #7a2e6b; --hot-bg: rgba(122, 46, 107, .08); --on-hot: #ffffff;
     --warn: #a35f00; --warn-bg: rgba(163, 95, 0, .1);
-    --ok: #0a6fb8; --ok-bg: rgba(10, 111, 184, .09);
-    --na-bg: rgba(18, 20, 43, .05);
-    --f5: #a35f00; --f1: #7c3aed; --f2: #c2185b; --f3: #0f766e; --f4: #c2410c;
-    --glow: 0 0 0 1px var(--line), 0 30px 60px -40px rgba(20, 20, 70, .3);
+    --ok: #5b45c9; --ok-bg: rgba(91, 69, 201, .09);
+    --na-bg: rgba(36, 19, 34, .05);
+    --f5: #a35f00; --f1: #0f766e; --f2: #c2185b; --f3: #1d5fa8; --f4: #8e3aa8;
+    --glow: 0 0 0 1px var(--line), 0 30px 60px -40px rgba(90, 30, 60, .3);
     color-scheme: light;
   }
 }
@@ -164,27 +164,27 @@ h1.display em { font-style: normal; color: var(--hot); position: relative; }
 
 
 /* hero plate */
-.plate { margin: 0; position: relative; border-radius: 28px; padding: 20px 22px 22px; color: #12142b; overflow: hidden; isolation: isolate; opacity: 0; animation: fade 1.2s .3s var(--ease) forwards;
-  background: radial-gradient(60% 55% at 12% 8%, #e6ff7a 0%, transparent 70%), radial-gradient(55% 60% at 92% 18%, #c9b8ff 0%, transparent 70%), radial-gradient(70% 60% at 85% 95%, #9fdcff 0%, transparent 70%), radial-gradient(60% 50% at 8% 92%, #ffd6b0 0%, transparent 70%), #f6f7ff;
-  box-shadow: 0 50px 100px -50px rgba(120, 140, 255, .55), 0 0 0 1px rgba(255, 255, 255, .5) inset; }
-.plate::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35; background-image: radial-gradient(rgba(18, 20, 43, .22) 1px, transparent 1px); background-size: 16px 16px; mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.plate { margin: 0; position: relative; border-radius: 28px; padding: 20px 22px 22px; color: #241322; overflow: hidden; isolation: isolate; opacity: 0; animation: fade 1.2s .3s var(--ease) forwards;
+  background: radial-gradient(60% 55% at 12% 8%, #ffcfb0 0%, transparent 70%), radial-gradient(55% 60% at 92% 18%, #d9c9ff 0%, transparent 70%), radial-gradient(70% 60% at 85% 95%, #ffc4d6 0%, transparent 70%), radial-gradient(60% 50% at 8% 92%, #ffe9a8 0%, transparent 70%), #fff6f2;
+  box-shadow: 0 50px 100px -50px rgba(255, 150, 130, .5), 0 0 0 1px rgba(255, 255, 255, .5) inset; }
+.plate::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35; background-image: radial-gradient(rgba(36, 19, 34, .22) 1px, transparent 1px); background-size: 16px 16px; mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
 .plate-top { display: flex; justify-content: space-between; gap: 12px; }
-.plate .label { color: rgba(18, 20, 43, .6); }
+.plate .label { color: rgba(36, 19, 34, .6); }
 .plate svg { display: block; width: 100%; height: auto; margin: 6px 0 4px; overflow: visible; }
-.plate .glass { fill: none; stroke: #12142b; stroke-width: 1.6; stroke-linecap: round; opacity: .55; }
+.plate .glass { fill: none; stroke: #241322; stroke-width: 1.6; stroke-linecap: round; opacity: .55; }
 .plate .glass.thin { stroke-width: 1; opacity: .25; stroke-dasharray: 2 5; }
-.plate .chip rect { fill: rgba(255, 255, 255, .72); stroke: rgba(18, 20, 43, .18); }
-.plate .chip text { font: 500 12px var(--text); fill: #12142b; }
+.plate .chip rect { fill: rgba(255, 255, 255, .72); stroke: rgba(36, 19, 34, .18); }
+.plate .chip text { font: 500 12px var(--text); fill: #241322; }
 .plate .chip.up { transition: transform .5s var(--ease); }
-.plate .chip.hot rect { fill: #12142b; stroke: #12142b; }
-.plate .chip.hot text { fill: #e6ff7a; font-weight: 600; }
-.plate .chip.down rect { fill: transparent; stroke: #12142b; stroke-dasharray: 3 3; opacity: .55; }
-.plate .chip.down text { fill: rgba(18, 20, 43, .7); }
-.plate .halo { fill: none; stroke: #12142b; stroke-opacity: .2; stroke-width: 1; stroke-dasharray: 2 4; transform-origin: 260px 236px; animation: spin 30s linear infinite; }
-.plate .note path { fill: none; stroke: #12142b; stroke-opacity: .45; stroke-width: 1; }
-.plate .note text { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; fill: rgba(18, 20, 43, .6); }
-.plate figcaption { font-size: 14.5px; line-height: 1.5; color: rgba(18, 20, 43, .78); max-width: 34em; border-top: 1px solid rgba(18, 20, 43, .14); padding-top: 14px; }
-.plate figcaption b { color: #12142b; font-weight: 600; }
+.plate .chip.hot rect { fill: #241322; stroke: #241322; }
+.plate .chip.hot text { fill: #ffb38a; font-weight: 600; }
+.plate .chip.down rect { fill: transparent; stroke: #241322; stroke-dasharray: 3 3; opacity: .55; }
+.plate .chip.down text { fill: rgba(36, 19, 34, .7); }
+.plate .halo { fill: none; stroke: #241322; stroke-opacity: .2; stroke-width: 1; stroke-dasharray: 2 4; transform-origin: 260px 236px; animation: spin 30s linear infinite; }
+.plate .note path { fill: none; stroke: #241322; stroke-opacity: .45; stroke-width: 1; }
+.plate .note text { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; fill: rgba(36, 19, 34, .6); }
+.plate figcaption { font-size: 14.5px; line-height: 1.5; color: rgba(36, 19, 34, .78); max-width: 34em; border-top: 1px solid rgba(36, 19, 34, .14); padding-top: 14px; }
+.plate figcaption b { color: #241322; font-weight: 600; }
 
 /* ---------- sections ---------- */
 section.s { position: relative; padding: clamp(88px, 12vw, 160px) 0; border-bottom: 1px solid var(--line); }
@@ -496,7 +496,7 @@ footer { padding: 80px 0 48px; }
 
 /* ---------- print ---------- */
 @media print {
-  :root { --bg: #fff; --bg2: #f3f4f9; --panel: #fff; --ink: #111; --ink2: #333; --mute: #666; --faint: #999; --line: #ddd; --line2: #bbb; --hot: #4433e6; --hot-bg: #ecebfd; --on-hot: #fff; --warn: #9a5c00; --warn-bg: #fbf0dc; --ok: #0a6fb8; --ok-bg: #e3f0fa; --na-bg: #f0f1f6; --f5: #a35f00; --f1: #7c3aed; --f2: #c2185b; --f3: #0f766e; --f4: #c2410c; --glow: 0 0 0 1px #ddd; }
+  :root { --bg: #fff; --bg2: #f8f1ef; --panel: #fff; --ink: #111; --ink2: #333; --mute: #666; --faint: #999; --line: #ddd; --line2: #bbb; --hot: #7a2e6b; --hot-bg: #f6e9f2; --on-hot: #fff; --warn: #9a5c00; --warn-bg: #fbf0dc; --ok: #5b45c9; --ok-bg: #eeebfb; --na-bg: #f4eeec; --f5: #a35f00; --f1: #0f766e; --f2: #c2185b; --f3: #1d5fa8; --f4: #8e3aa8; --glow: 0 0 0 1px #ddd; }
   body::before, .bar, .hero, .manifesto, #method, #lenses, #run, footer, .toc { display: none !important; }
   #report { padding: 0 !important; border: 0; }
   .dossier { display: block; }
