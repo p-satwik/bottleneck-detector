@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a1712">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script src="rules.js"></script>
@@ -30,7 +30,7 @@
   --na-bg: rgba(243, 238, 226, .06);
   --f5: #f2c879; --f1: #7fd1c7; --f2: #ff9db0; --f3: #9ec3ff; --f4: #d6a6ff;
   --glow: 0 0 0 1px var(--line), 0 40px 80px -40px rgba(0, 8, 4, .85);
-  --display: "Syne", "Geist", system-ui, sans-serif;
+  --display: "Bricolage Grotesque", "Geist", system-ui, sans-serif;
   --text: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --r: 22px; --ease: cubic-bezier(.2, .8, .2, 1);
@@ -105,7 +105,7 @@ h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
 @media (max-width: 1000px) { .hero-grid { grid-template-columns: 1fr; } }
 .kicker { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--ink2); }
 .kicker i { width: 22px; height: 22px; border-radius: 50%; background: var(--hot); display: grid; place-items: center; font-style: normal; color: var(--on-hot); font: 600 10px var(--mono); }
-h1.display { font: 700 clamp(44px, 5.6vw, 92px)/.92 var(--display); letter-spacing: -.04em; margin: 26px 0 0; }
+h1.display { font: 700 clamp(48px, 6.6vw, 108px)/.9 var(--display); letter-spacing: -.045em; margin: 26px 0 0; }
 h1.display .ln { display: block; overflow: hidden; padding-bottom: .04em; }
 h1.display .ln > span { display: inline-block; transform: translateY(105%); animation: rise 1.1s var(--ease) forwards; }
 h1.display .ln:nth-child(2) > span { animation-delay: .08s; } h1.display .ln:nth-child(3) > span { animation-delay: .16s; }
@@ -195,7 +195,7 @@ section.s { position: relative; padding: clamp(88px, 12vw, 160px) 0; border-bott
 .s-head { display: grid; grid-template-columns: 1fr 2.2fr; gap: 32px; margin-bottom: clamp(40px, 6vw, 72px); align-items: start; }
 .s-head .idx { padding-top: 14px; }
 @media (max-width: 860px) { .s-head { grid-template-columns: 1fr; gap: 14px; } }
-.s-head h2 { font: 800 clamp(38px, 5.4vw, 80px)/.95 var(--display); letter-spacing: -.04em; }
+.s-head h2 { font: 800 clamp(40px, 6vw, 88px)/.94 var(--display); letter-spacing: -.04em; }
 .s-head p { color: var(--ink2); font-size: 17px; max-width: 36em; margin: 18px 0 0; }
 .idx { font: 500 12px var(--mono); color: var(--hot); letter-spacing: .1em; }
 
