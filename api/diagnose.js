@@ -54,25 +54,40 @@ module.exports = async (req, res) => {
 
   try {
     let r, data, model;
-    for (let i = 0; i < models.length; i++) {
+    const t0 = Date.now();
+    const wait = ms => new Promise(ok => setTimeout(ok, ms));
+    const busyCode = s => s === 500 || s === 502 || s === 503 || s === 504;
+    outer: for (let i = 0; i < models.length; i++) {
       model = models[i];
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] },
-          contents: [{ role: "user", parts: [{ text: buildTask(body) }] }],
-          generationConfig: { temperature: 0.2, responseMimeType: "application/json", maxOutputTokens: 32768 }
-        })
-      });
-      data = await r.json().catch(() => ({}));
-      const msg = (data && data.error && data.error.message) || "";
-      const modelProblem = (r.status === 400 || r.status === 404 || r.status === 403) && /model|not found|no longer available|not supported/i.test(msg);
-      if (r.ok || !modelProblem || i === models.length - 1) break;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: "user", parts: [{ text: buildTask(body) }] }],
+            generationConfig: { temperature: 0.2, responseMimeType: "application/json", maxOutputTokens: 32768 }
+          })
+        });
+        data = await r.json().catch(() => ({}));
+        if (r.ok) break outer;
+        const msg = (data && data.error && data.error.message) || "";
+        const busy = busyCode(r.status) || /overloaded|high demand|unavailable/i.test(msg);
+        const modelProblem = (r.status === 400 || r.status === 404 || r.status === 403) && /model|not found|no longer available|not supported/i.test(msg);
+        const last = i === models.length - 1;
+        // Busy: wait and retry the same model once, then move to the next one.
+        if (busy && attempt === 0 && Date.now() - t0 < 150000) { await wait(4000); continue; }
+        // Busy again, quota hit, or model retired: try the next model in the list.
+        if ((busy || r.status === 429 || modelProblem) && !last && Date.now() - t0 < 200000) continue outer;
+        break outer;
+      }
     }
     if (!r.ok) {
       const msg = (data && data.error && data.error.message) || `Gemini returned status ${r.status}.`;
-      const friendly = r.status === 429 ? "The free Gemini quota is used up for now. Wait a minute (or until tomorrow for the daily limit) and try again." : msg;
+      const busyNow = busyCode(r.status) || /overloaded|high demand|unavailable/i.test(msg);
+      const friendly = r.status === 429 ? "The free Gemini quota is used up for now. Wait a minute (or until tomorrow for the daily limit) and try again."
+        : busyNow ? "Google's Gemini models are overloaded right now. We retried and tried the lighter model too. Please run it again in a few minutes."
+        : msg;
       res.status(r.status === 429 ? 429 : 502).json({ error: friendly });
       return;
     }
