@@ -163,28 +163,28 @@ h1.display em { font-style: normal; color: var(--hot); position: relative; }
 @media (max-width: 1000px) { .scroll-cue { display: none; } }
 
 
-/* hero plate */
-.plate { margin: 0; position: relative; border-radius: 28px; padding: 20px 22px 22px; color: #0d1b33; overflow: hidden; isolation: isolate; opacity: 0; animation: fade 1.2s .3s var(--ease) forwards;
-  background: radial-gradient(60% 55% at 12% 8%, #bfe3ff 0%, transparent 70%), radial-gradient(55% 60% at 92% 18%, #cdd5ff 0%, transparent 70%), radial-gradient(70% 60% at 85% 95%, #c9f1e6 0%, transparent 70%), radial-gradient(60% 50% at 8% 92%, #fff0c2 0%, transparent 70%), #f5f9ff;
-  box-shadow: 0 50px 100px -50px rgba(90, 150, 255, .45), 0 0 0 1px rgba(255, 255, 255, .5) inset; }
-.plate::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35; background-image: radial-gradient(rgba(13, 27, 51, .22) 1px, transparent 1px); background-size: 16px 16px; mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
-.plate-top { display: flex; justify-content: space-between; gap: 12px; }
-.plate .label { color: rgba(13, 27, 51, .6); }
-.plate svg { display: block; width: 100%; height: auto; margin: 6px 0 4px; overflow: visible; }
-.plate .glass { fill: none; stroke: #0d1b33; stroke-width: 1.6; stroke-linecap: round; opacity: .55; }
-.plate .glass.thin { stroke-width: 1; opacity: .25; stroke-dasharray: 2 5; }
-.plate .chip rect { fill: rgba(255, 255, 255, .72); stroke: rgba(13, 27, 51, .18); }
-.plate .chip text { font: 500 12px var(--text); fill: #0d1b33; }
-.plate .chip.up { transition: transform .5s var(--ease); }
-.plate .chip.hot rect { fill: #0d1b33; stroke: #0d1b33; }
-.plate .chip.hot text { fill: #7cc4ff; font-weight: 600; }
-.plate .chip.down rect { fill: transparent; stroke: #0d1b33; stroke-dasharray: 3 3; opacity: .55; }
-.plate .chip.down text { fill: rgba(13, 27, 51, .7); }
-.plate .halo { fill: none; stroke: #0d1b33; stroke-opacity: .2; stroke-width: 1; stroke-dasharray: 2 4; transform-origin: 260px 236px; animation: spin 30s linear infinite; }
-.plate .note path { fill: none; stroke: #0d1b33; stroke-opacity: .45; stroke-width: 1; }
-.plate .note text { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; fill: rgba(13, 27, 51, .6); }
-.plate figcaption { font-size: 14.5px; line-height: 1.5; color: rgba(13, 27, 51, .78); max-width: 34em; border-top: 1px solid rgba(13, 27, 51, .14); padding-top: 14px; }
-.plate figcaption b { color: #0d1b33; font-weight: 600; }
+/* hero figure: drawn straight onto the page */
+.plate { margin: 0; position: relative; color: var(--ink); opacity: 0; animation: fade 1.4s .3s var(--ease) forwards; }
+.plate svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plate .glass { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-linecap: round; opacity: .32; }
+.plate .bulb { fill: url(#bulbFill); }
+.plate .chip rect { fill: var(--panel); stroke: var(--line2); }
+.plate .chip text { font: 500 12px var(--text); fill: var(--ink2); }
+.plate .chip.hot rect { fill: var(--hot); stroke: none; }
+.plate .chip.hot text { fill: var(--on-hot); font-weight: 600; }
+.plate .chip.down rect { fill: none; stroke: var(--faint); stroke-dasharray: 3 4; }
+.plate .chip.down text { fill: var(--mute); }
+.plate .fl { animation: drift 7s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+.plate .fl.slow { animation-duration: 9s; }
+@keyframes drift { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
+.plate .glow { transform-box: fill-box; transform-origin: center; animation: breathe 5.5s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+.plate .note path { fill: none; stroke: var(--mute); stroke-opacity: .6; stroke-width: 1; }
+.plate .note text { font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; fill: var(--mute); }
+.plate figcaption { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: baseline; margin: 6px auto 0; max-width: 30em; font-size: 14.5px; line-height: 1.55; color: var(--mute); }
+.plate figcaption .label { color: var(--faint); white-space: nowrap; }
+.plate figcaption b { color: var(--ink); font-weight: 600; }
+@media (max-width: 520px) { .plate figcaption { grid-template-columns: 1fr; } }
 
 /* ---------- sections ---------- */
 section.s { position: relative; padding: clamp(88px, 12vw, 160px) 0; border-bottom: 1px solid var(--line); }
@@ -552,16 +552,22 @@ footer { padding: 80px 0 48px; }
       </div>
 
       <figure class="plate" aria-label="Illustration of a bottleneck">
-        <div class="plate-top"><span class="label">Fig. 1</span><span class="label">P1 · Decisions wait at the top</span></div>
         <svg viewBox="0 0 520 470" role="img" aria-label="Illustration: many decisions crowd above a narrow neck where a single approval passes through, then a few decisions flow out below">
-  <path class="glass" d="M28 14 C 20 200, 232 200, 236 236 C 232 272, 20 272, 28 458 M492 14 C 500 200, 288 200, 284 236 C 288 272, 500 272, 492 458"/>
-  <path class="glass thin" d="M28 14 H 492 M28 458 H 492"/>
-  <g class="chip up" transform="translate(120 50) rotate(-6)"><rect x="-51.0" y="-13" width="101.9" height="26" rx="13"/><text y="4.5" text-anchor="middle">fleet order</text></g><g class="chip up" transform="translate(250 44) rotate(3)"><rect x="-51.0" y="-13" width="101.9" height="26" rx="13"/><text y="4.5" text-anchor="middle">fare change</text></g><g class="chip up" transform="translate(386 54) rotate(-4)"><rect x="-44.0" y="-13" width="88.1" height="26" rx="13"/><text y="4.5" text-anchor="middle">new route</text></g><g class="chip up" transform="translate(162 94) rotate(5)"><rect x="-44.0" y="-13" width="88.1" height="26" rx="13"/><text y="4.5" text-anchor="middle">crew swap</text></g><g class="chip up" transform="translate(362 94) rotate(-3)"><rect x="-54.4" y="-13" width="108.8" height="26" rx="13"/><text y="4.5" text-anchor="middle">capex ₹50 cr</text></g><g class="chip up" transform="translate(204 136) rotate(-2)"><rect x="-64.8" y="-13" width="129.5" height="26" rx="13"/><text y="4.5" text-anchor="middle">vendor sign-off</text></g><g class="chip up" transform="translate(338 138) rotate(5)"><rect x="-54.4" y="-13" width="108.8" height="26" rx="13"/><text y="4.5" text-anchor="middle">delay waiver</text></g><g class="chip up" transform="translate(258 96) rotate(-7)"><rect x="-40.6" y="-13" width="81.2" height="26" rx="13"/><text y="4.5" text-anchor="middle">slot bid</text></g><g class="chip up" transform="translate(324 176) rotate(4)"><rect x="-57.9" y="-13" width="115.7" height="26" rx="13"/><text y="4.5" text-anchor="middle">refund policy</text></g><g class="chip up" transform="translate(210 178) rotate(-3)"><rect x="-47.5" y="-13" width="95.0" height="26" rx="13"/><text y="4.5" text-anchor="middle">IT upgrade</text></g>
-  <g class="neck"><circle cx="260" cy="236" r="40" class="halo"/><g class="chip hot" transform="translate(260 236) rotate(0)"><rect x="-61.3" y="-13" width="122.6" height="26" rx="13"/><text y="4.5" text-anchor="middle">board approval</text></g></g>
-  <g class="chip down" transform="translate(186 334) rotate(-4)"><rect x="-37.2" y="-13" width="74.3" height="26" rx="13"/><text y="4.5" text-anchor="middle">decided</text></g><g class="chip down" transform="translate(334 362) rotate(5)"><rect x="-37.2" y="-13" width="74.3" height="26" rx="13"/><text y="4.5" text-anchor="middle">shipped</text></g><g class="chip down" transform="translate(258 412) rotate(0)"><rect x="-26.8" y="-13" width="53.6" height="26" rx="13"/><text y="4.5" text-anchor="middle">done</text></g>
+  <defs>
+    <linearGradient id="bulbFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hot)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--hot)" stop-opacity=".09"/></linearGradient>
+    <radialGradient id="neckGlow"><stop offset="0" style="stop-color:var(--hot)" stop-opacity=".38"/><stop offset=".45" style="stop-color:var(--hot)" stop-opacity=".12"/><stop offset="1" style="stop-color:var(--hot)" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fadeEnds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="ends" maskUnits="userSpaceOnUse" x="0" y="0" width="520" height="470"><rect width="520" height="470" fill="url(#fadeEnds)"/></mask>
+  </defs>
+  <path class="bulb" d="M28 14 C 20 200, 232 200, 236 236 L 284 236 C 288 200, 500 200, 492 14 Z" mask="url(#ends)"/>
+  <ellipse class="glow" cx="260" cy="236" rx="150" ry="64" fill="url(#neckGlow)"/>
+  <path class="glass" d="M28 14 C 20 200, 232 200, 236 236 C 232 272, 20 272, 28 458 M492 14 C 500 200, 288 200, 284 236 C 288 272, 500 272, 492 458" mask="url(#ends)"/>
+  <g class="fl" style="--d:-0.0s"><g class="chip" transform="translate(120 50) rotate(-6)"><rect x="-51.0" y="-13" width="101.9" height="26" rx="13"/><text y="4.5" text-anchor="middle">fleet order</text></g></g><g class="fl slow" style="--d:-1.3s"><g class="chip" transform="translate(250 44) rotate(3)"><rect x="-51.0" y="-13" width="101.9" height="26" rx="13"/><text y="4.5" text-anchor="middle">fare change</text></g></g><g class="fl" style="--d:-2.6s"><g class="chip" transform="translate(386 54) rotate(-4)"><rect x="-44.0" y="-13" width="88.1" height="26" rx="13"/><text y="4.5" text-anchor="middle">new route</text></g></g><g class="fl slow" style="--d:-3.9s"><g class="chip" transform="translate(162 94) rotate(5)"><rect x="-44.0" y="-13" width="88.1" height="26" rx="13"/><text y="4.5" text-anchor="middle">crew swap</text></g></g><g class="fl" style="--d:-5.2s"><g class="chip" transform="translate(362 94) rotate(-3)"><rect x="-54.4" y="-13" width="108.8" height="26" rx="13"/><text y="4.5" text-anchor="middle">capex ₹50 cr</text></g></g><g class="fl slow" style="--d:-6.5s"><g class="chip" transform="translate(204 136) rotate(-2)"><rect x="-64.8" y="-13" width="129.5" height="26" rx="13"/><text y="4.5" text-anchor="middle">vendor sign-off</text></g></g><g class="fl" style="--d:-0.8s"><g class="chip" transform="translate(338 138) rotate(5)"><rect x="-54.4" y="-13" width="108.8" height="26" rx="13"/><text y="4.5" text-anchor="middle">delay waiver</text></g></g><g class="fl slow" style="--d:-2.1s"><g class="chip" transform="translate(258 96) rotate(-7)"><rect x="-40.6" y="-13" width="81.2" height="26" rx="13"/><text y="4.5" text-anchor="middle">slot bid</text></g></g><g class="fl" style="--d:-3.4s"><g class="chip" transform="translate(324 176) rotate(4)"><rect x="-57.9" y="-13" width="115.7" height="26" rx="13"/><text y="4.5" text-anchor="middle">refund policy</text></g></g><g class="fl slow" style="--d:-4.7s"><g class="chip" transform="translate(210 178) rotate(-3)"><rect x="-47.5" y="-13" width="95.0" height="26" rx="13"/><text y="4.5" text-anchor="middle">IT upgrade</text></g></g>
+  <g class="chip hot" transform="translate(260 236)"><rect x="-61.3" y="-13" width="122.6" height="26" rx="13"/><text y="4.5" text-anchor="middle">board approval</text></g>
+  <g class="fl slow" style="--d:-0.6s"><g class="chip down" transform="translate(186 334) rotate(-4)"><rect x="-37.2" y="-13" width="74.3" height="26" rx="13"/><text y="4.5" text-anchor="middle">decided</text></g></g><g class="fl slow" style="--d:-2.7s"><g class="chip down" transform="translate(334 362) rotate(5)"><rect x="-37.2" y="-13" width="74.3" height="26" rx="13"/><text y="4.5" text-anchor="middle">shipped</text></g></g><g class="fl slow" style="--d:-4.8s"><g class="chip down" transform="translate(258 412) rotate(0)"><rect x="-26.8" y="-13" width="53.6" height="26" rx="13"/><text y="4.5" text-anchor="middle">done</text></g></g>
   <g class="note"><path d="M398 262 L 340 244"/><text x="404" y="266">one approver</text></g>
 </svg>
-        <figcaption><b>Ten decisions, one neck.</b> When every exception needs the same approval, the queue forms above it and the organisation slows, however hard people work.</figcaption>
+        <figcaption><span class="label">Fig. 1 · P1</span><span><b>Ten decisions, one neck.</b> When every exception needs the same approval, the queue forms above it and the organisation slows, however hard people work.</span></figcaption>
       </figure>
     </div>
     <div class="scroll-cue label" aria-hidden="true">Scroll<i></i></div>
